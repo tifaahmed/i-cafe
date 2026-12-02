@@ -87,3 +87,8 @@ PROGRESS9: [x]1 backup (before_tick_all_types) + 3 أقسام اتعلّمت sho
 "انا عايز فلاتر خاصه للى اتشيك عليه وبقى بيظهر فى اى كافيه فى المنتجات والاقسام والطلبات والعروض — فى الطلبات عشان اعرف ده جه منين"
 الفهم: في لوحة ibusiness (قوائم المنتجات، الأقسام، العروض) فلتر «ظاهر في iCafe»؛ وفي الطلبات فلتر + علامة «جاي من iCafe» (source مميّز). إضافة فقط، من غير commit هناك.
 PROGRESS10: [x]1 [x]2 فلتر "On iCafe" + شارة iCafe في قوائم المنتجات [x]3 الأقسام [x]4 العروض [x]5 الطلبات: source=icafe (i-cafe بيبعته) + فلتر "From iCafe" + شارة وردية في القائمة وصفحة الطلب [x]6 vite build نجح، PHP lint تمام. ما اتجرّبش بالمتصفح (محتاج login). ibusiness بدون commit.
+
+## طلب المستخدم: كل بيانات المنتج من ibusiness
+"انا عايز كل البيانات اللي انا حاطتها هناك فى ibusiness لكل منتج تيجي هنا وبشكل مبهر كل البيانات، ولو عايز تفهم عرض البيانات ازاى انت ممكن تبص هنا ~/projects/deilar/deilar"
+قيود: ما أبعتش cost_price / profit_price / admin_note (أسرار تجارية — قرار سابق، هنبلّغ المستخدم). إضافة فقط في ibusiness.
+PROGRESS11: [x]1 جرد (name/short_subject/description ar+en markdown، meta، og، tags icon+color، banner، store، points/wallet، gallery، type، prices) [x]2 endpoint اتوسّع (من غير cost/profit/admin_note) [x]3 البيانات كلها في ext_products.data (مفيش schema جديد) [x]4 صفحة المنتج: معرض+lightbox، ريبون، تاجز، سعر عادي/عضو، وصف markdown، تفاصيل، كلمات، مرتبطة، SEO+JSON-LD، شريط موبايل [x]5 متجرّب ديسكتوب+موبايل. الإيموجي مربعات في chromium headless بس (خط ناقص).
