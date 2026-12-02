@@ -1,16 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Item = [string, string, [string, string][]?];
-const menu: Item[] = [
-  ["الرئيسية", "/"],
-  ["القهوة", "/collections/all", [["البن التركي", "/collections/frontpage"], ["الإسبريسو", "/collections/اسبرسو"], ["القهوة سريعة الذوبان", "/collections/قهوة-سريعة-التحضير"], ["الكاكاو الخام", "/collections/كاكو"], ["بن تركي سادة", "/collections/turkish-coffee-plain"], ["بن تركي محوج", "/collections/turkish-coffee-cardamom"]]],
-  ["حكايتنا", "/pages/about"],
-  ["مكتبة القهوة", "/pages/coffee-library", [["اختار البن المناسب", "/pages/choose-turkish-coffee"], ["الأسعار والأوزان", "/pages/coffee-prices"]]],
-  ["تواصل معنا", "/pages/contact"],
-];
+export type MenuItem = { label: string; href: string; children: { label: string; href: string }[] };
 
-export default function Header() {
+export default function Header({ menu, logo }: { menu: MenuItem[]; logo: string }) {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -33,19 +26,19 @@ export default function Header() {
               <div className="hdt-logo hdt-flex hdt-align-center">
                 <a className="hdt-inline-flex hdt-align-center" href="/">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="hdt-logo-img" src="/images/shop/icafe-logo-transparent.png" alt="iCafe" width={90} height={40} />
+                  <img className="hdt-logo-img" src={logo} alt="iCafe" width={90} height={40} />
                 </a>
               </div>
             </div>
             <div className="hdt-header-col lg:hdt-block hdt-hidden">
               <nav className="hdt-navigation hdt-text-center">
                 <ul id="hdt-nav-ul" className="hdt-nav__ul hdt-inline-flex hdt-align-center hdt-justify-center">
-                  {menu.map(([t, h, sub]) => (
-                    <li key={h} className="ic-dd" style={{ position: "relative" }}>
-                      <a href={h} aria-current={h === "/" ? "page" : undefined}>{t}{sub ? " ▾" : ""}</a>
-                      {sub && (
+                  {menu.map((m) => (
+                    <li key={m.href + m.label} className="ic-dd" style={{ position: "relative" }}>
+                      <a href={m.href} aria-current={m.href === "/" ? "page" : undefined}>{m.label}{m.children.length ? " ▾" : ""}</a>
+                      {m.children.length > 0 && (
                         <ul className="ic-dd__menu">
-                          {sub.map(([st, sh]) => <li key={sh}><a href={sh}>{st}</a></li>)}
+                          {m.children.map((c) => <li key={c.href + c.label}><a href={c.href}>{c.label}</a></li>)}
                         </ul>
                       )}
                     </li>
@@ -68,7 +61,7 @@ export default function Header() {
         </div>
         {open && (
           <nav className="ic-wrap" style={{ background: "#fffaf4", padding: 16, borderRadius: 12, marginTop: 8 }}>
-            {menu.flatMap(([t, h, sub]) => [[t, h] as [string, string], ...(sub ?? [])]).map(([t, h]) => <a key={h} href={h} style={{ display: "block", padding: "10px 0", color: "#33251f" }}>{t}</a>)}
+            {menu.flatMap((m) => [{ label: m.label, href: m.href }, ...m.children]).map((m) => <a key={m.href + m.label} href={m.href} style={{ display: "block", padding: "10px 0", color: "#33251f" }}>{m.label}</a>)}
           </nav>
         )}
       </div>

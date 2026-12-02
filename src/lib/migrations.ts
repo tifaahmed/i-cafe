@@ -59,4 +59,44 @@ export const migrations: { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    id: "002_content",
+    sql: `
+      CREATE TABLE nav_links (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        location TEXT NOT NULL,              -- header | footer_shop | footer_help
+        parent_id INTEGER REFERENCES nav_links(id),
+        label TEXT NOT NULL,
+        href TEXT NOT NULL,
+        sort INTEGER NOT NULL DEFAULT 0,
+        published INTEGER NOT NULL DEFAULT 1,
+        deleted_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE TABLE faq_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        question TEXT NOT NULL, answer TEXT NOT NULL,
+        sort INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1,
+        deleted_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE TABLE home_tiles (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL, text TEXT, href TEXT NOT NULL, image TEXT,
+        sort INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1,
+        deleted_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE TABLE service_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL, text TEXT, href TEXT NOT NULL, icon TEXT NOT NULL DEFAULT 'truck',
+        sort INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1,
+        deleted_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE TABLE pages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '',
+        meta_description TEXT,
+        sort INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1,
+        deleted_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+    `,
+  },
 ];

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { getGroup, getNav } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "iCafe | قهوتك، على مزاجك",
-  description: "بن تركي سادة أو محوج، إسبريسو، قهوة سريعة التحضير وكاكاو. اختار فنجانك على ذوقك.",
-};
+export function generateMetadata(): Metadata {
+  const site = getGroup("site");
+  return { title: site.title, description: site.description };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="hdt-page-type-index">
-        <Header />
+        <Header menu={getNav("header")} logo={getGroup("site").logo} />
         <main id="MainContent" className="content-for-layout focus-none" role="main" tabIndex={-1}>{children}</main>
         <Footer />
       </body>
