@@ -18,6 +18,7 @@ export default async function OrderDone({ params }: { params: Promise<{ code: st
       <h1>تم استلام طلبك ✓</h1>
       <p>كود الطلب: <b dir="ltr">{code}</b> — احتفظ به لمتابعة الطلب.</p>
       {o ? <><p>الإجمالي: <b>{money(Number(o.total_amount))}</b> (الدفع عند الاستلام)</p><p>العنوان: {o.customer_address}</p></> : <p>مش قادرين نعرض تفاصيل الطلب دلوقتي، بس الطلب اتسجّل.</p>}
+      <p>الطلب مرتبط بحسابك على رقم موبايلك — <a href="/account">ادخل على «حسابي»</a> (بكود يوصلك على الموبايل) عشان تتابع طلباتك.</p>
       <a href="/collections/all">متابعة التسوق</a>
     </div>
   );

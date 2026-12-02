@@ -1,4 +1,5 @@
 import CheckoutForm from "./CheckoutForm";
+import { currentCustomer } from "@/lib/customer";
 
 export const metadata = { title: "إتمام الطلب | iCafe" };
 
@@ -16,7 +17,7 @@ export default async function Checkout() {
   return (
     <div className="ic-wrap" style={{ paddingTop: 120, paddingBottom: 60 }}>
       <h1>إتمام الطلب</h1>
-      <CheckoutForm governorates={await governorates()} />
+      <CheckoutForm governorates={await governorates()} customer={await currentCustomer().then((c) => (c && !c.mustSetPassword ? { name: c.name, phone: c.phone } : null))} />
     </div>
   );
 }

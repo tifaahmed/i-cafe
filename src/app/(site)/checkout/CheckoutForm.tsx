@@ -3,6 +3,7 @@ import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { clearCart, useCart } from "@/lib/cart";
 import { money } from "@/data/products";
 import { checkCard, placeOrder, quote, type PlaceState } from "./actions";
+import { phoneStatus } from "../account/actions";
 import GovPicker from "./GovPicker";
 
 const input = { display: "block", width: "100%", padding: ".65rem .8rem", border: "1px solid #cdbba8", borderRadius: 10, background: "#fff", font: "inherit" } as const;
@@ -18,10 +19,12 @@ function Field({ label, required, error, children }: { label: string; required?:
   );
 }
 
-export default function CheckoutForm({ governorates }: { governorates: string[] }) {
+export default function CheckoutForm({ governorates, customer }: { governorates: string[]; customer: { name: string; phone: string } | null }) {
   const lines = useCart();
   const items = lines.map((l) => ({ slug: l.handle, quantity: l.qty }));
   const key = JSON.stringify(items);
+  const [phone, setPhone] = useState(customer?.phone ?? "");
+  const [acct, setAcct] = useState<{ kind: "none" | "busy" | "exists" | "new" | "bad"; text?: string }>({ kind: "none" });
   const [gov, setGov] = useState("");
   const [cardNo, setCardNo] = useState("");
   const [cardState, setCardState] = useState<{ kind: "idle" | "busy" | "ok" | "bad" | "err"; text?: string }>({ kind: "idle" });
@@ -36,6 +39,21 @@ export default function CheckoutForm({ governorates }: { governorates: string[] 
     quote(JSON.parse(key), gov, appliedCard).then((r) => { if (!live) return; if (r.ok) { setQ(r); setQErr(""); } else setQErr(r.message); });
     return () => { live = false; };
   }, [key, gov, appliedCard]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Under the phone: does it already have an account, or will one be made with this order?
+  useEffect(() => {
+    if (customer) return;
+    const p = phone.replace(/[\s\-]/g, "");
+    if (!/^(\+?20|0)?1[0125]\d{8}$/.test(p)) { setAcct({ kind: "none" }); return; }
+    setAcct({ kind: "busy" });
+    let live = true;
+    const t = setTimeout(async () => {
+      const r = await phoneStatus(p);
+      if (!live) return;
+      setAcct(!r.ok ? { kind: "bad", text: r.message } : r.registered ? { kind: "exists" } : { kind: "new" });
+    }, 450);
+    return () => { live = false; clearTimeout(t); };
+  }, [phone, customer]);
 
   useEffect(() => { if (state.ok && state.code) { clearCart(); window.location.href = `/order/${state.code}`; } }, [state]);
 
@@ -56,11 +74,16 @@ export default function CheckoutForm({ governorates }: { governorates: string[] 
         <section style={card}>
           <h2 style={{ marginTop: 0, fontSize: "1.15rem" }}>بيانات التوصيل</h2>
           <p style={{ margin: "0 0 1rem", fontSize: ".85rem", opacity: .75 }}>الخانات اللي جنبها <Req /> لازم تتملى.</p>
-          <Field label="الاسم بالكامل" required error={e.name}><input name="name" required autoComplete="name" style={input} /></Field>
+          <Field label="الاسم بالكامل" required error={e.name}><input name="name" required autoComplete="name" defaultValue={customer?.name ?? ""} style={input} /></Field>
           <div style={{ display: "grid", gap: "0 1rem", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))" }}>
-            <Field label="رقم الموبايل" required error={e.phone}><input name="phone" required inputMode="tel" autoComplete="tel" dir="ltr" placeholder="01xxxxxxxxx" style={{ ...input, textAlign: "right" }} /></Field>
+            <Field label="رقم الموبايل" required error={e.phone}>
+              <input name="phone" required inputMode="tel" autoComplete="tel" dir="ltr" placeholder="01xxxxxxxxx" value={phone} onChange={(ev) => setPhone(ev.target.value)} readOnly={!!customer} style={{ ...input, textAlign: "right", background: customer ? "#f6efe6" : "#fff" }} />
+            </Field>
             <Field label="الإيميل (اختياري)" error={e.email}><input name="email" type="email" autoComplete="email" dir="ltr" style={{ ...input, textAlign: "right" }} /></Field>
           </div>
+          <p role="status" style={{ margin: "-.4em 0 1em", fontSize: ".88em", color: acct.kind === "exists" || customer ? "#1b7a3d" : acct.kind === "new" ? "#8a4b2a" : "#b3261e" }}>
+              {customer ? "✓ أنت مسجّل دخول — الطلب هيتسجل على حسابك." : acct.kind === "busy" ? "بنراجع الرقم…" : acct.kind === "exists" ? "✓ عندك حساب بالرقم ده — الطلب هيتسجل عليه وتتابعه من «حسابي»." : acct.kind === "new" ? "هيتعملك حساب جديد بالرقم ده مع الطلب، وتدخل بيه بعد كده بكود يوصلك على الموبايل." : acct.kind === "bad" ? acct.text : ""}
+            </p>
           <div style={{ display: "grid", gap: "0 1rem", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))" }}>
             <div style={{ marginBottom: "1rem" }}>
               <div style={{ marginBottom: ".3rem", fontWeight: 600, fontSize: ".95rem" }}>المحافظة<Req /></div>

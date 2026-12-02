@@ -1,6 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import { ib } from "@/lib/ibusiness";
+import { currentCustomer } from "@/lib/customer";
 
 type Item = { slug: string; quantity: number };
 const clean = (items: Item[]) => items.filter((i) => i && typeof i.slug === "string" && Number.isInteger(i.quantity) && i.quantity > 0 && i.quantity < 100).slice(0, 50).map((i) => ({ slug: i.slug.slice(0, 190), quantity: i.quantity }));
@@ -36,12 +37,14 @@ export async function placeOrder(items: Item[], _prev: PlaceState, form: FormDat
 
   const h = await headers();
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim().slice(0, 45) || undefined; // the buyer's own address, not ours
+  const me = await currentCustomer(); // signed in → the order is theirs; otherwise ibusiness opens/reuses the account of the phone
   const r = await ib<{ order: { order_code: string } }>("/orders", {
     method: "POST",
+    token: me && !me.mustSetPassword ? me.token : undefined,
     body: {
       customer_full_name: f("name"), customer_phone: f("phone"), customer_address: f("address"),
       customer_email: f("email") || undefined, customer_governorate: f("governorate") || undefined, customer_city: f("city") || undefined,
-      notes: f("notes") || undefined, membership_number: f("card") || undefined, payment_type: "cod", items: list, source: "icafe",
+      notes: f("notes") || undefined, membership_number: f("card") || undefined, payment_type: "cod", items: list, source: "icafe", account_from_phone: !(me && !me.mustSetPassword),
       ip_address: ip, user_agent: (h.get("user-agent") ?? "").slice(0, 1000),
     },
   });
