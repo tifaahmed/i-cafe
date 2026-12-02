@@ -202,4 +202,19 @@ export const migrations: { id: string; sql: string }[] = [
       CREATE INDEX error_logs_last ON error_logs(last_at);
     `,
   },
+  {
+    id: "009_ext_orders",
+    // read-only copy of the orders ibusiness holds for this site (display only; never edited here)
+    sql: `
+      CREATE TABLE ext_orders (
+        id INTEGER PRIMARY KEY,           -- orders.id in ibusiness
+        order_code TEXT NOT NULL,
+        data TEXT NOT NULL,
+        remote_updated_at TEXT,
+        fetched_at TEXT NOT NULL,
+        removed_at TEXT
+      );
+      CREATE INDEX ext_orders_code ON ext_orders(order_code);
+    `,
+  },
 ];

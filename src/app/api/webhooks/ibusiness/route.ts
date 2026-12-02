@@ -14,8 +14,8 @@ export async function POST(req: Request) {
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return Response.json({ message: "bad signature" }, { status: 401 });
   let type = "all";
   try { type = JSON.parse(body).type ?? "all"; } catch { /* keep all */ }
-  const kind: SyncKind | null = type === "products" || type === "offers" || type === "categories" ? type : type === "orders" ? null : "all";
-  if (!kind) return Response.json({ ok: true, ignored: "orders are read live" }, { status: 202 });
+  const kind: SyncKind | null = type === "products" || type === "offers" || type === "categories" ? type : type === "orders" ? "orders" : "all";
+  if (!kind) return Response.json({ ok: true, ignored: true }, { status: 202 });
   const results = await syncExternal(kind, "webhook");
   return Response.json({ ok: results.every((r) => r.ok), results }, { status: 202 });
 }

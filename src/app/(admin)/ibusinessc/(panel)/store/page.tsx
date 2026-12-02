@@ -29,6 +29,7 @@ export default async function Store() {
           <form action={runSync.bind(null, "products")}><button className="btn ghost">المنتجات فقط</button></form>
           <form action={runSync.bind(null, "categories")}><button className="btn ghost">الأقسام فقط</button></form>
           <form action={runSync.bind(null, "offers")}><button className="btn ghost">العروض فقط</button></form>
+          <form action={runSync.bind(null, "orders")}><button className="btn ghost">الطلبات فقط</button></form>
         </div>
       </div>}
       <div className="card"><h2>المنتجات الظاهرة ({products.length}){removed.p ? <span className="pill warn" style={{ marginInlineStart: 8 }}>{removed.p} اتشال من الموقع</span> : null}</h2>

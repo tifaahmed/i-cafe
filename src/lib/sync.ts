@@ -10,7 +10,7 @@ import { db, getSetting, now, setSetting } from "./db";
  * Runs: once a day, from the dashboard button, from the signed webhook, and after a dashboard edit.
  * Nothing is hard-deleted: an item that disappears upstream gets `removed_at` and is hidden.
  */
-export type SyncKind = "products" | "offers" | "categories" | "otp" | "all";
+export type SyncKind = "products" | "offers" | "categories" | "orders" | "otp" | "all";
 export type SyncSource = "daily" | "button" | "webhook" | "startup" | "edit";
 export type SyncResult = { kind: string; ok: boolean; count: number; changed: number; error?: string };
 
@@ -112,6 +112,22 @@ export function getOtpPolicy(): (OtpPolicy & { fetched_at: string }) | null {
   return getSetting<(OtpPolicy & { fetched_at: string }) | null>("ext.otp", null);
 }
 
+async function syncOrders(): Promise<SyncResult> {
+  const json = await api("/icafe/orders");
+  const items: { id: number; order_code: string; updated_at?: string }[] = json.data ?? [];
+  const d = db();
+  let changed = 0;
+  d.transaction(() => {
+    for (const it of items) {
+      const prev = d.prepare("SELECT remote_updated_at FROM ext_orders WHERE id = ?").get(it.id) as { remote_updated_at: string | null } | undefined;
+      if (!prev || prev.remote_updated_at !== (it.updated_at ?? null)) changed++;
+      d.prepare(`INSERT INTO ext_orders (id, order_code, data, remote_updated_at, fetched_at, removed_at) VALUES (?,?,?,?,?,NULL)
+        ON CONFLICT(id) DO UPDATE SET order_code=excluded.order_code, data=excluded.data, remote_updated_at=excluded.remote_updated_at, fetched_at=excluded.fetched_at, removed_at=NULL`).run(it.id, it.order_code, JSON.stringify(it), it.updated_at ?? null, now());
+    }
+  })();
+  return { kind: "orders", ok: true, count: items.length, changed };
+}
+
 let running: Promise<SyncResult[]> | null = null;
 
 export function syncExternal(kind: SyncKind, source: SyncSource): Promise<SyncResult[]> {
@@ -122,6 +138,13 @@ export function syncExternal(kind: SyncKind, source: SyncSource): Promise<SyncRe
     if (kind === "products" || kind === "all") jobs.push(["products", "ext_products", "/icafe/products"]);
     if (kind === "offers" || kind === "all") jobs.push(["offers", "ext_offers", "/icafe/offers"]);
     if (kind === "categories" || kind === "all") jobs.unshift(["categories", "ext_categories", "/icafe/categories"]);
+    if (kind === "orders" || kind === "all") {
+      const t0 = Date.now(), started = now();
+      let r: SyncResult;
+      try { r = await syncOrders(); } catch (e) { r = { kind: "orders", ok: false, count: 0, changed: 0, error: e instanceof Error ? e.message : String(e) }; }
+      db().prepare("INSERT INTO ext_sync_log (kind, source, ok, count, changed, error, started_at, duration_ms) VALUES (?,?,?,?,?,?,?,?)").run(r.kind, source, r.ok ? 1 : 0, r.count, r.changed, r.error ?? null, started, Date.now() - t0);
+      results.push(r);
+    }
     if (kind === "otp" || kind === "all") {
       const t0 = Date.now(), started = now();
       let r: SyncResult;
@@ -143,7 +166,7 @@ export function syncExternal(kind: SyncKind, source: SyncSource): Promise<SyncRe
         .run(r.kind, source, r.ok ? 1 : 0, r.count, r.changed, r.error ?? null, started, Date.now() - t0);
       results.push(r);
     }
-    if (results.some((r) => r.ok && r.changed > 0)) {
+    if (results.some((r) => r.ok && r.changed > 0 && r.kind !== "orders" && r.kind !== "otp")) {
       try { revalidatePath("/", "layout"); } catch { /* outside a request (scheduler): the next start/visit regenerates */ }
     }
     return results;

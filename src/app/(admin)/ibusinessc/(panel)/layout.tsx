@@ -24,7 +24,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           {holds(user, "texts.edit") && <><h2>نصوص وصور الموقع</h2>
           {groupsDef.map((g) => <SideLink key={g.key} href={`/ibusinessc/settings/${g.key}`}>{g.label}</SideLink>)}</>}
           {(holds(user, "ibusiness.view") || holds(user, "otp.view")) && <h2>المتجر (من ibusiness)</h2>}
-          {holds(user, "ibusiness.view") && <SideLink href="/ibusinessc/store">المنتجات والعروض والمزامنة</SideLink>}
+          {holds(user, "ibusiness.view") && <><SideLink href="/ibusinessc/ib/products">المنتجات</SideLink><SideLink href="/ibusinessc/ib/categories">أقسام المنتجات</SideLink><SideLink href="/ibusinessc/ib/offers">العروض</SideLink><SideLink href="/ibusinessc/ib/orders">الطلبات</SideLink><SideLink href="/ibusinessc/store">المزامنة</SideLink></>}
           {holds(user, "otp.view") && <SideLink href="/ibusinessc/otp">إعدادات الـ OTP</SideLink>}
           <h2>النظام</h2>
           {holds(user, "users.view") && <SideLink href="/ibusinessc/users">المستخدمون</SideLink>}

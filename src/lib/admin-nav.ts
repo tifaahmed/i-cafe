@@ -13,6 +13,7 @@ export function places(user?: Holder): Place[] {
   }
   if (ok("texts.edit")) for (const g of groupsDef) out.push({ id: `g-${g.key}`, title: g.label, group: "نصوص وصور الموقع", href: `/ibusinessc/settings/${g.key}`, kind: "page", keywords: `${g.key} نصوص صور عنوان edit text` });
   if (ok("ibusiness.view")) out.push({ id: "store", title: "المنتجات والعروض والمزامنة", group: "المتجر", href: "/ibusinessc/store", kind: "page", keywords: "products offers sync منتجات عروض طلبات مزامنة تحديث ibusiness" });
+  if (ok("ibusiness.view")) for (const [k, t, kw] of [["products", "المنتجات", "products items منتجات اصناف"], ["categories", "أقسام المنتجات", "categories اقسام"], ["offers", "العروض", "offers عروض خصومات"], ["orders", "الطلبات", "orders طلبات اوردر اوردرات"]] as const) out.push({ id: `ib-${k}`, title: t, group: "المتجر", href: `/ibusinessc/ib/${k}`, kind: "page", keywords: kw });
   if (ok("otp.view")) out.push({ id: "otp", title: "إعدادات الـ OTP (من ibusiness)", group: "المتجر", href: "/ibusinessc/otp", kind: "page", keywords: "otp sms code login password كود تحقق رسائل تسجيل دخول رقم سري مصادقة" });
   if (ok("users.view")) out.push({ id: "users", title: "المستخدمون", group: "النظام", href: "/ibusinessc/users", kind: "page", keywords: "users accounts مستخدمين حسابات موظفين" });
   if (ok("users.create")) out.push({ id: "add-user", title: "مستخدم جديد", group: "النظام", href: "/ibusinessc/users/new", kind: "add", keywords: "add new user اضافة جديد مستخدم موظف" });

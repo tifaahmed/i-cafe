@@ -93,7 +93,7 @@ export async function saveGroupAction(key: string, _prev: { error?: string; ok?:
   publish();
   return { ok: true };
 }
-export async function runSync(kind: "products" | "offers" | "categories" | "otp" | "all") {
+export async function runSync(kind: "products" | "offers" | "categories" | "orders" | "otp" | "all") {
   const user = await requirePerm(kind === "otp" ? "otp.sync" : "ibusiness.sync");
   await syncExternal(kind, "button");
   audit(user.id, "sync", "external", kind);
