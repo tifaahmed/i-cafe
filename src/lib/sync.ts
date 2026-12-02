@@ -10,7 +10,7 @@ import { db, now } from "./db";
  * Runs: once a day, from the dashboard button, from the signed webhook, and after a dashboard edit.
  * Nothing is hard-deleted: an item that disappears upstream gets `removed_at` and is hidden.
  */
-export type SyncKind = "products" | "offers" | "all";
+export type SyncKind = "products" | "offers" | "categories" | "all";
 export type SyncSource = "daily" | "button" | "webhook" | "startup" | "edit";
 export type SyncResult = { kind: string; ok: boolean; count: number; changed: number; error?: string };
 
@@ -44,8 +44,9 @@ async function download(url: string | null | undefined): Promise<string | null> 
 
 type Remote = { id: number; slug: string; updated_at?: string; image?: string; thumbnail?: string; gallery?: string[] };
 
-async function syncTable(table: "ext_products" | "ext_offers", endpoint: string): Promise<SyncResult> {
-  const kind = table === "ext_products" ? "products" : "offers";
+type Table = "ext_products" | "ext_offers" | "ext_categories";
+async function syncTable(table: Table, endpoint: string): Promise<SyncResult> {
+  const kind = table === "ext_products" ? "products" : table === "ext_offers" ? "offers" : "categories";
   const json = await api(endpoint);
   const items: Remote[] = json.data ?? [];
   const d = db();
@@ -53,7 +54,7 @@ async function syncTable(table: "ext_products" | "ext_offers", endpoint: string)
   let changed = 0;
   const imgs = new Map<number, { image: string | null; gallery: string[] }>();
   for (const it of items) {
-    const image = await download(it.image || it.thumbnail);
+    const image = table === "ext_categories" ? null : await download(it.image || it.thumbnail);
     const gallery = table === "ext_products" ? (await Promise.all((it.gallery ?? []).slice(0, 6).map(download))).filter((x): x is string => !!x) : [];
     imgs.set(it.id, { image, gallery });
   }
@@ -68,6 +69,11 @@ async function syncTable(table: "ext_products" | "ext_offers", endpoint: string)
           `INSERT INTO ext_products (id, slug, data, image_local, gallery_local, remote_updated_at, fetched_at, removed_at) VALUES (?,?,?,?,?,?,?,NULL)
            ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, data=excluded.data, image_local=excluded.image_local, gallery_local=excluded.gallery_local, remote_updated_at=excluded.remote_updated_at, fetched_at=excluded.fetched_at, removed_at=NULL`,
         ).run(it.id, it.slug, JSON.stringify(it), im.image, JSON.stringify(im.gallery), it.updated_at ?? null, now());
+      } else if (table === "ext_categories") {
+        d.prepare(
+          `INSERT INTO ext_categories (id, slug, data, image_local, remote_updated_at, fetched_at, removed_at) VALUES (?,?,?,NULL,?,?,NULL)
+           ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, data=excluded.data, remote_updated_at=excluded.remote_updated_at, fetched_at=excluded.fetched_at, removed_at=NULL`,
+        ).run(it.id, it.slug, JSON.stringify(it), it.updated_at ?? null, now());
       } else {
         d.prepare(
           `INSERT INTO ext_offers (id, slug, data, image_local, remote_updated_at, fetched_at, removed_at) VALUES (?,?,?,?,?,?,NULL)
@@ -92,9 +98,10 @@ export function syncExternal(kind: SyncKind, source: SyncSource): Promise<SyncRe
   if (running) return running; // never two pulls at once
   running = (async () => {
     const results: SyncResult[] = [];
-    const jobs: [SyncResult["kind"], "ext_products" | "ext_offers", string][] = [];
+    const jobs: [SyncResult["kind"], Table, string][] = [];
     if (kind === "products" || kind === "all") jobs.push(["products", "ext_products", "/icafe/products"]);
     if (kind === "offers" || kind === "all") jobs.push(["offers", "ext_offers", "/icafe/offers"]);
+    if (kind === "categories" || kind === "all") jobs.unshift(["categories", "ext_categories", "/icafe/categories"]);
     for (const [k, table, ep] of jobs) {
       const t0 = Date.now();
       const started = now();

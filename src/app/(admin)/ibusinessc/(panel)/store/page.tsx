@@ -22,6 +22,7 @@ export default function Store() {
         <div className="row">
           <form action={runSync.bind(null, "all")}><button className="btn">تحديث الكل</button></form>
           <form action={runSync.bind(null, "products")}><button className="btn ghost">المنتجات فقط</button></form>
+          <form action={runSync.bind(null, "categories")}><button className="btn ghost">الأقسام فقط</button></form>
           <form action={runSync.bind(null, "offers")}><button className="btn ghost">العروض فقط</button></form>
         </div>
       </div>

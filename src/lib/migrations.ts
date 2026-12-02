@@ -111,4 +111,18 @@ export const migrations: { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    id: "004_ext_categories",
+    sql: `
+      CREATE TABLE ext_categories (
+        id INTEGER PRIMARY KEY,            -- product_types.id in ibusiness_medical
+        slug TEXT NOT NULL,
+        data TEXT NOT NULL,                -- JSON as sent (name is {ar,en})
+        image_local TEXT,
+        remote_updated_at TEXT,
+        fetched_at TEXT NOT NULL,
+        removed_at TEXT
+      );
+    `,
+  },
 ];

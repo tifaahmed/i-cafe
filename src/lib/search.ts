@@ -90,7 +90,7 @@ export function searchDatabase(q: string, kinds: Kind[]): { tables: TableHit[]; 
   });
   scan("نصوص وصور الموقع", "settings", setRows);
   // products & offers copied from ibusiness (both languages); a removed one counts as "trashed"
-  for (const [table, label, titleKey, fieldsList] of [["ext_products", "المنتجات (ibusiness)", "name", ["name", "short_subject", "description"]], ["ext_offers", "العروض (ibusiness)", "title", ["title", "short_description", "full_description"]]] as const) {
+  for (const [table, label, titleKey, fieldsList] of [["ext_products", "المنتجات (ibusiness)", "name", ["name", "short_subject", "description"]], ["ext_offers", "العروض (ibusiness)", "title", ["title", "short_description", "full_description"]], ["ext_categories", "أقسام المنتجات (ibusiness)", "name", ["name"]]] as const) {
     const rows = db().prepare(`SELECT data, removed_at FROM ${table}`).all() as { data: string; removed_at: string | null }[];
     scan(label, table, rows.map((r) => {
       const d = JSON.parse(r.data);

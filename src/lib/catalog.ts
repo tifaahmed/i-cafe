@@ -51,3 +51,14 @@ export function getOffers(lang = "ar"): CatalogOffer[] {
     };
   });
 }
+
+export type CatalogCategory = { id: number; slug: string; title: string; count: number };
+/** Categories ticked "Show on iCafe" in ibusiness, with how many of the shown products are in each. */
+export function getCategories(lang = "ar"): CatalogCategory[] {
+  const rows = db().prepare("SELECT data FROM ext_categories WHERE removed_at IS NULL ORDER BY id").all() as { data: string }[];
+  const products = getProducts(lang);
+  return rows.map((r) => {
+    const c = JSON.parse(r.data);
+    return { id: c.id, slug: c.slug, title: pick(c.name, lang), count: products.filter((p) => p.typeSlug === c.slug).length };
+  });
+}

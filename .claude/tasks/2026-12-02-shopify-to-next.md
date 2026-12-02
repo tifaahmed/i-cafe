@@ -67,3 +67,10 @@ PROGRESS4: [x]1 8 صفحات [x]2 جدول redirects (003) [x]3 collections [x]4
 ## طلب المستخدم: "السله مش هتكون داتابيز. بالنسبه للداتا بيز ممكن بس حاليا مش اكتر للتجرب خلى كل منتجات ibussinss تكون متوافق انها تظهر عندى عشان نجرب"
 القرار: السلة في المتصفح (localStorage) مش في DB. للتجربة: مفتاح ICAFE_SHOW_ALL في .env بتاع ibusiness يخلي endpoint يرجّع كل المنتجات الظاهرة من غير ما نغيّر بيانات (يتشال بعدين).
 PROGRESS5: [x]1 ICAFE_SHOW_ALL=true في .env بتاع ibusiness (تجريبي — يتشال) [x]2 28 منتج اتزامنوا [x]3 سلة localStorage (إضافة، كمية، حذف، badge) متجرّبة. التالي: إتمام الطلب عبر POST /partner/orders
+
+## طلب المستخدم: "جيب اقسام المنتجات بردو من ibussiness وده لو اتشيك جنب القسم انها تظهر هنا"
+القرار: نفس نمط المنتجات — عمود show_on_icafe على product_types (إضافة فقط، migration جديد بعد backup)، checkbox في شاشة القسم، endpoint /icafe/categories، نسخة محلية ext_categories، المجموعات (/collections/<slug>) والقايمة تقرا منها. القسم بيظهر بس لو متعلّم (من غير مفتاح تجريبي).
+PROGRESS6: [x]1 ibusiness: migration 110000 (بعد backup) + model + form + endpoint + observer [x]2 i-cafe ext_categories + sync + زرار [x]3 /collections/<slug> بيعرض الأقسام المعلّمة بس + شريط أقسام [x]4 متجرّب (علّمت قسم واتشال). ملحوظة: القسم لازم يتعلّم في ibusiness عشان يظهر.
+
+## طلب المستخدم (رد على سؤالي عن إتمام الطلب): "اعمل ده بناءً على البيانات بتاعت ibusiness" (يعني: زرار «إتمام الطلب» يبعت الطلب لـ ibusiness عبر POST /api/v1/partner/orders بحسب حقول ibusiness)
+PROGRESS7: [ ]1 قراءة متطلبات endpoint الطلبات (حقول، quote، IP/UA) [ ]2 صفحة checkout + server action [ ]3 تحقق (طلب تجريبي) [ ]4 صفحة تأكيد
