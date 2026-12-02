@@ -99,4 +99,16 @@ export const migrations: { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    id: "003_redirects",
+    sql: `
+      CREATE TABLE redirects (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        from_path TEXT NOT NULL UNIQUE,      -- e.g. /products/espresso
+        to_path TEXT NOT NULL,
+        sort INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1,
+        deleted_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+    `,
+  },
 ];

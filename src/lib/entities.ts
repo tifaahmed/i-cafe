@@ -73,6 +73,14 @@ export const entities: Entity[] = [
       { name: "meta_description", label: "وصف محركات البحث", type: "text" },
     ],
   },
+  {
+    key: "redirects", table: "redirects", label: "تحويل", plural: "تحويلات الروابط القديمة", group: "محتوى الموقع", title: "from_path", extra: ["to_path"],
+    searchable: ["from_path", "to_path"],
+    fields: [
+      { name: "from_path", label: "الرابط القديم", type: "url", required: true, hint: "مثال: /products/espresso (بدون ? وما بعدها)" },
+      { name: "to_path", label: "يتحوّل إلى", type: "url", required: true, hint: "مثال: /collections/all أو /products/اسم-المنتج-الجديد" },
+    ],
+  },
 ];
 export const entity = (key: string) => entities.find((e) => e.key === key);
 

@@ -25,9 +25,18 @@ function seed() {
       const ins = d.prepare("INSERT INTO home_tiles (title, text, href, image, sort, created_at, updated_at) VALUES (?,?,?,?,?,?,?)");
       D.seedTiles.forEach(([a, b, c, e], i) => ins.run(a, b, c, e, i * 10, t, t));
     }
-    if (!(d.prepare("SELECT 1 FROM pages LIMIT 1").get())) {
-      const ins = d.prepare("INSERT INTO pages (slug, title, body, meta_description, sort, created_at, updated_at) VALUES (?,?,?,?,?,?,?)");
+    // Pages: add the ones that are missing (by slug). Never touches a page the dashboard already holds.
+    {
+      const ins = d.prepare("INSERT OR IGNORE INTO pages (slug, title, body, meta_description, sort, created_at, updated_at) VALUES (?,?,?,?,?,?,?)");
       (seedPages as { slug: string; title: string; body: string; meta_description: string }[]).forEach((pg, i) => ins.run(pg.slug, pg.title, pg.body, pg.meta_description, i * 10, t, t));
+    }
+    // Old Shopify product/collection links that no longer exist → the shop page, editable in the dashboard.
+    if (!(d.prepare("SELECT 1 FROM redirects LIMIT 1").get())) {
+      const ins = d.prepare("INSERT OR IGNORE INTO redirects (from_path, to_path, sort, created_at, updated_at) VALUES (?,?,?,?,?)");
+      const old = new Set<string>(["/collections/frontpage", "/collections/اسبرسو", "/collections/قهوة-سريعة-التحضير", "/collections/كاكو", "/collections/turkish-coffee-plain", "/collections/turkish-coffee-cardamom"]);
+      const text = JSON.stringify(seedPages) + JSON.stringify(D.seedNav) + JSON.stringify(D.seedTiles) + JSON.stringify(D.seedServices);
+      for (const m of text.matchAll(/\/(?:products|collections)\/([^"?#\\\s<>]+)/g)) if (m[1] !== "all") old.add(`/${m[0].split("/")[1]}/${decodeURIComponent(m[1])}`);
+      [...old].sort().forEach((f, i) => ins.run(f, "/collections/all", i * 10, t, t));
     }
     if (!(d.prepare("SELECT 1 FROM service_items LIMIT 1").get())) {
       const ins = d.prepare("INSERT INTO service_items (title, text, href, icon, sort, created_at, updated_at) VALUES (?,?,?,?,?,?,?)");
@@ -56,4 +65,11 @@ export type GroupKey = keyof typeof groups;
 /** A settings group = defaults overlaid with what the dashboard saved (so a new field never comes back empty). */
 export function getGroup<K extends GroupKey>(key: K): (typeof groups)[K] {
   return { ...groups[key], ...getSetting<Record<string, string>>(`content.${key}`, {}) } as (typeof groups)[K];
+}
+
+/** A removed/renamed path → where it should go now (editable in the dashboard: "تحويلات الروابط القديمة"). */
+export function findRedirect(pathname: string): string | null {
+  seed();
+  const r = db().prepare("SELECT to_path FROM redirects WHERE from_path = ? AND published = 1 AND deleted_at IS NULL").get(pathname) as { to_path: string } | undefined;
+  return r?.to_path ?? null;
 }

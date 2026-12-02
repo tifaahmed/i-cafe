@@ -9,6 +9,7 @@ const pages = [
   ["coffee-library", "/pages/coffee-library"], ["choose-turkish-coffee", "/pages/choose-turkish-coffee"], ["coffee-prices", "/pages/coffee-prices"],
   ["shipping-policy", "/pages/shipping-policy"], ["refund-policy", "/pages/refund-policy"], ["terms-of-service", "/pages/terms-of-service"],
   ["privacy-policy", "/policies/privacy-policy"],
+  ["buy-coffee-online-egypt", "/pages/buy-coffee-online-egypt"], ["coffee-for-your-brewer", "/pages/coffee-for-your-brewer"], ["compare-coffee-value", "/pages/compare-coffee-value"], ["compare-turkish-coffee-brands", "/pages/compare-turkish-coffee-brands"], ["icafe-coffee-blends", "/pages/icafe-coffee-blends"], ["plain-vs-cardamom-coffee", "/pages/plain-vs-cardamom-coffee"], ["store-ground-coffee", "/pages/store-ground-coffee"], ["turkish-coffee-roast-guide", "/pages/turkish-coffee-roast-guide"],
 ];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const out = [];

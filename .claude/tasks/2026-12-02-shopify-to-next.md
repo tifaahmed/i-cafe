@@ -58,3 +58,8 @@ PROGRESS2: [x] 1 ibusiness additive (migration شغالة محليًا بعد ba
 ## طلب المستخدم (بعد الداشبورد)
 "http://localhost:3001/pages/about 404 — This page could not be found." → عمل route صفحات المحتوى /pages/[slug] (+ /policies/[slug]) من جدول pages، وتعبئتها من محتوى icafe.fun.
 PROGRESS3: [x] route pages+policies  [x] seed من icafe.fun (11 صفحة، صور في public/images/pages)  [x] متحقق desktop؛ ناقص: الموبايل، فورم صفحة التواصل (اتشال — محتاج endpoint)
+
+## طلب المستخدم: "الموقع ليه مليان بلنكات بايظه وفى صفحات كتيره بايظه ايه المشكلة"
+التشخيص (crawl): 98 رابط/صورة، 67 مكسور: /collections/* (7)، /products/* (49، روابط Shopify القديمة لمنتجات مش في كتالوج ibusiness)، /pages/* (8 صفحات مقالات ما اتنسختش)، /search /cart /account (3 routes ما اتعملتش). الصور سليمة.
+الخطة: (1) نسخ الـ8 صفحات الناقصة (INSERT-if-missing بالـslug) (2) جدول redirects قابل للتعديل من الداشبورد + seed للروابط القديمة (3) /collections/[handle] (4) /products/[slug] (5) /search (6) سلة localStorage + /cart (الدفع الحقيقي بعدين) (7) إخفاء أيقونة الحساب لحد ما تتعمل.
+PROGRESS4: [x]1 8 صفحات [x]2 جدول redirects (003) [x]3 collections [x]4 products (صفحة بسيطة) [x]5 search [~]6 /cart صفحة فاضية فقط — السلة الحقيقية لسه [x]7 أيقونة الحساب اتشالت. الزحف: 99 رابط، 0 مكسور.
