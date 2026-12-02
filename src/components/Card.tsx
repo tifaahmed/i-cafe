@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { addToCart } from "@/lib/cart";
 import { money, optionValues, type Product } from "@/data/products";
 
 export default function Card({ item }: { item: Product }) {
@@ -30,6 +31,8 @@ export default function Card({ item }: { item: Product }) {
           className="ic-atelier__form"
           onSubmit={(e) => {
             e.preventDefault();
+            const id = (item as { id?: number }).id;
+            if (id) addToCart({ id, handle: item.handle, title: item.title, image: item.image, price }, qty);
             setAdded(true);
             setTimeout(() => setAdded(false), 1500);
           }}

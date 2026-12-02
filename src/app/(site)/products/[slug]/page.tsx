@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { getProducts } from "@/lib/catalog";
 import { findRedirect } from "@/lib/content";
+import AddToCart from "@/components/AddToCart";
 import { money } from "@/data/products";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export default async function ProductPage({ params }: Props) {
     notFound();
   }
   return (
-    <main className="ic-wrap" style={{ paddingTop: 120, paddingBottom: 60, display: "grid", gap: "2rem", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))" }}>
+    <div className="ic-wrap" style={{ paddingTop: 120, paddingBottom: 60, display: "grid", gap: "2rem", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={p.image} alt={p.title} style={{ width: "100%", borderRadius: 16 }} />
       <div>
@@ -23,8 +24,8 @@ export default async function ProductPage({ params }: Props) {
         <p style={{ fontSize: "1.4rem" }}>{money(p.variants[0].price)}</p>
         <p>{p.summary}</p>
         <div style={{ whiteSpace: "pre-line" }}>{p.description}</div>
-        <p style={{ opacity: .7 }}>الطلب أونلاين قريبًا — تواصل معنا لطلب المنتج.</p>
+        <AddToCart disabled={!p.variants[0].available} line={{ id: p.id, handle: p.handle, title: p.title, image: p.image, price: p.variants[0].price }} />
       </div>
-    </main>
+    </div>
   );
 }

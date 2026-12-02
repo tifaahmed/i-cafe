@@ -63,3 +63,7 @@ PROGRESS3: [x] route pages+policies  [x] seed من icafe.fun (11 صفحة، صو
 التشخيص (crawl): 98 رابط/صورة، 67 مكسور: /collections/* (7)، /products/* (49، روابط Shopify القديمة لمنتجات مش في كتالوج ibusiness)، /pages/* (8 صفحات مقالات ما اتنسختش)، /search /cart /account (3 routes ما اتعملتش). الصور سليمة.
 الخطة: (1) نسخ الـ8 صفحات الناقصة (INSERT-if-missing بالـslug) (2) جدول redirects قابل للتعديل من الداشبورد + seed للروابط القديمة (3) /collections/[handle] (4) /products/[slug] (5) /search (6) سلة localStorage + /cart (الدفع الحقيقي بعدين) (7) إخفاء أيقونة الحساب لحد ما تتعمل.
 PROGRESS4: [x]1 8 صفحات [x]2 جدول redirects (003) [x]3 collections [x]4 products (صفحة بسيطة) [x]5 search [~]6 /cart صفحة فاضية فقط — السلة الحقيقية لسه [x]7 أيقونة الحساب اتشالت. الزحف: 99 رابط، 0 مكسور.
+
+## طلب المستخدم: "السله مش هتكون داتابيز. بالنسبه للداتا بيز ممكن بس حاليا مش اكتر للتجرب خلى كل منتجات ibussinss تكون متوافق انها تظهر عندى عشان نجرب"
+القرار: السلة في المتصفح (localStorage) مش في DB. للتجربة: مفتاح ICAFE_SHOW_ALL في .env بتاع ibusiness يخلي endpoint يرجّع كل المنتجات الظاهرة من غير ما نغيّر بيانات (يتشال بعدين).
+PROGRESS5: [x]1 ICAFE_SHOW_ALL=true في .env بتاع ibusiness (تجريبي — يتشال) [x]2 28 منتج اتزامنوا [x]3 سلة localStorage (إضافة، كمية، حذف، badge) متجرّبة. التالي: إتمام الطلب عبر POST /partner/orders

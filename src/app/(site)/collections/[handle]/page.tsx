@@ -21,5 +21,5 @@ export default async function Collection({ params }: Props) {
   return <Wrap title="كل المنتجات"><ProductGrid items={all} /></Wrap>;
 }
 const Wrap = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <main className="ic-wrap" style={{ paddingTop: 120, paddingBottom: 60 }}><h1>{title}</h1>{children}</main>
+  <div className="ic-wrap" style={{ paddingTop: 120, paddingBottom: 60 }}><h1>{title}</h1>{children}</div>
 );
