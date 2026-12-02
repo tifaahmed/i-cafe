@@ -1,4 +1,5 @@
 "use client";
+import MediaImage from "./MediaImage";
 import { useActionState } from "react";
 import type { Field } from "@/lib/entities";
 
@@ -17,15 +18,15 @@ export default function EntityForm({ action, fields, values, parents, published,
         return (
           <div key={f.name}>
             <label htmlFor={f.name}>{f.label}{f.required ? " *" : ""}</label>
-            {f.type === "textarea" ? <textarea id={f.name} name={f.name} defaultValue={String(v)} />
-              : f.type === "select" ? <select id={f.name} name={f.name} defaultValue={String(v)}>{f.options?.map(([val, lab]) => <option key={val} value={val}>{lab}</option>)}</select>
+            {f.type === "textarea" || f.type === "markdown" ? <textarea id={f.name} name={f.name} defaultValue={String(v)} />
+              : f.type === "select" || f.type === "icon" ? <select id={f.name} name={f.name} defaultValue={String(v)}>{f.options?.map(([val, lab]) => <option key={val} value={val}>{lab}</option>)}</select>
               : f.type === "parent" ? <select id={f.name} name={f.name} defaultValue={String(v)}><option value="">— رابط رئيسي —</option>{parents?.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
               : f.type === "image" ? (<>
-                  {v ? <p><img className="thumb" src={String(v)} alt="" style={{ width: 120, height: 80 }} /></p> : null}
+                  {v ? <p><MediaImage src={String(v)} width={120} height={80} style={{ width: 120, height: 80 }} /></p> : null}
                   <input id={f.name} name={f.name} type="text" defaultValue={String(v)} dir="ltr" placeholder="/images/… أو ارفع صورة" />
                   <input name={`${f.name}__file`} type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" style={{ marginTop: 6 }} />
                 </>)
-              : <input id={f.name} name={f.name} type={f.type === "url" ? "text" : f.type} defaultValue={String(v)} dir={f.type === "url" ? "ltr" : undefined} required={f.required} />}
+              : <input id={f.name} name={f.name} type={f.type === "number" ? "number" : "text"} defaultValue={String(v)} dir={f.type === "url" || f.type === "slug" ? "ltr" : undefined} required={f.required} />}
             {f.hint && <div className="hint">{f.hint}</div>}
           </div>
         );

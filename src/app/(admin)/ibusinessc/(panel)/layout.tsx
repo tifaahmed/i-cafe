@@ -26,7 +26,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <SideLink href="/ibusinessc/trash" badge={trash}>سلة المحذوفات</SideLink>
           <SideLink href="/ibusinessc/audit">سجل المراجعة</SideLink>
           <div className="who">{user.name} · {user.email}</div>
-          <form action={logout}><button className="btn ghost sm" style={{ color: "#f2eadd", borderColor: "#ffffff33" }}>تسجيل الخروج</button></form>
+          <form action={logout}><button className="btn ghost sm onnavy">تسجيل الخروج</button></form>
         </aside>
   );
   return (

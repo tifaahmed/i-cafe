@@ -93,12 +93,12 @@ export default function ContentSearch() {
           <>
             {res.db && (res.db.summary.total > 0
               ? <Panel title="في اللوحة وقاعدة البيانات" s={res.db.summary} extra={`لقيناه ${res.db.summary.total} مرة في ${res.db.summary.records} سجل من ${res.db.summary.tables} جدول`} />
-              : <div className="msg" style={{ background: "#eee6da" }}>مفيش حاجة في اللوحة وقاعدة البيانات.</div>)}
+              : <div className="msg soft">مفيش حاجة في اللوحة وقاعدة البيانات.</div>)}
             {res.pages && !res.pages.error && (res.pages.summary.total > 0
               ? <Panel title="في صفحات الموقع" s={res.pages.summary} extra={`لقيناه ${res.pages.summary.total} مرة في ${res.pages.summary.records} صفحة، وككلمة كاملة في ${res.pages.pages.filter((p) => p.whole > 0).length} صفحة`} />
-              : <div className="msg" style={{ background: "#eee6da" }}>مفيش حاجة في صفحات الموقع ({res.pages.scanned} صفحة اتفحصت).</div>)}
+              : <div className="msg soft">مفيش حاجة في صفحات الموقع ({res.pages.scanned} صفحة اتفحصت).</div>)}
             {res.pages?.error && <div className="msg err" role="alert">{res.pages.error}</div>}
-            {res.builtIn && <div className="msg" style={{ background: "#fbecd0" }}>الكلام ده موجود في صفحات الموقع بس مش في أي جدول — يعني مكتوب جوه التصميم نفسه.</div>}
+            {res.builtIn && <div className="msg warn">الكلام ده موجود في صفحات الموقع بس مش في أي جدول — يعني مكتوب جوه التصميم نفسه.</div>}
 
             {res.db?.tables.map((t) => (
               <div key={t.table} className="card" style={{ marginBottom: 10 }}>

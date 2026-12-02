@@ -125,4 +125,22 @@ export const migrations: { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    id: "005_row_authors",
+    // who created / last changed a row (shown in the edit page sidebar). Additive only.
+    sql: `
+      ALTER TABLE nav_links ADD COLUMN created_by INTEGER;
+      ALTER TABLE nav_links ADD COLUMN updated_by INTEGER;
+      ALTER TABLE faq_items ADD COLUMN created_by INTEGER;
+      ALTER TABLE faq_items ADD COLUMN updated_by INTEGER;
+      ALTER TABLE home_tiles ADD COLUMN created_by INTEGER;
+      ALTER TABLE home_tiles ADD COLUMN updated_by INTEGER;
+      ALTER TABLE service_items ADD COLUMN created_by INTEGER;
+      ALTER TABLE service_items ADD COLUMN updated_by INTEGER;
+      ALTER TABLE pages ADD COLUMN created_by INTEGER;
+      ALTER TABLE pages ADD COLUMN updated_by INTEGER;
+      ALTER TABLE redirects ADD COLUMN created_by INTEGER;
+      ALTER TABLE redirects ADD COLUMN updated_by INTEGER;
+    `,
+  },
 ];

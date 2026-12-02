@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { audit, db, now, setSetting } from "./db";
 import { entities, groupsDef, type Entity, type Field } from "./entities";
+import { SAFE_URL, checkField } from "./rules";
 
 export type Row = Record<string, string | number | null>;
 const col = (n: string) => { if (!/^[a-z_]+$/.test(n)) throw new Error("bad column"); return n; };
@@ -10,9 +11,40 @@ const col = (n: string) => { if (!/^[a-z_]+$/.test(n)) throw new Error("bad colu
 export function listRows(e: Entity, trashed = false): Row[] {
   return db().prepare(`SELECT * FROM ${e.table} WHERE deleted_at IS ${trashed ? "NOT" : ""} NULL ORDER BY ${e.table === "nav_links" ? "location, COALESCE(parent_id, id), parent_id IS NOT NULL, sort, id" : "sort, id"}`).all() as Row[];
 }
-export const getRow = (e: Entity, id: number) => db().prepare(`SELECT * FROM ${e.table} WHERE id = ?`).get(id) as Row | undefined;
+export type ListQuery = {
+  page?: number; perPage?: number;
+  sort?: string; dir?: "asc" | "desc";
+  q?: string;                              // text search over the entity's searchable columns
+  filters?: Record<string, string>;        // column -> exact value (select/bool) or text (contains)
+  trashed?: boolean;
+};
+const likeEsc = (t: string) => t.replace(/[\\%_]/g, (c) => "\\" + c);
+/** Server-side list: whitelisted columns only, parameterised, LIKE with ESCAPE (typed % and _ are literal). */
+export function listPage(e: Entity, qy: ListQuery = {}): { rows: Row[]; total: number; page: number; perPage: number; pages: number } {
+  const perPage = Math.min(Math.max(qy.perPage ?? 25, 1), 200);
+  const where: string[] = [`deleted_at IS ${qy.trashed ? "NOT" : ""} NULL`];
+  const args: (string | number)[] = [];
+  const colsOk = new Set(["id", "sort", "published", "created_at", "updated_at", ...e.fields.map((f) => f.name)]);
+  if (qy.q?.trim()) {
+    const cols = e.searchable.filter((c) => colsOk.has(c));
+    if (cols.length) { where.push("(" + cols.map((c) => `${col(c)} LIKE ? ESCAPE '\\'`).join(" OR ") + ")"); cols.forEach(() => args.push(`%${likeEsc(qy.q!.trim())}%`)); }
+  }
+  for (const [c, v] of Object.entries(qy.filters ?? {})) {
+    if (!colsOk.has(c) || v === "") continue;
+    const f = e.fields.find((x) => x.name === c);
+    if (f && !f.secret && (f.type === "text" || f.type === "textarea" || f.type === "url" || f.type === "slug" || f.type === "markdown")) { where.push(`${col(c)} LIKE ? ESCAPE '\\'`); args.push(`%${likeEsc(v)}%`); }
+    else { where.push(`${col(c)} = ?`); args.push(v); }
+  }
+  const sort = qy.sort && colsOk.has(qy.sort) ? col(qy.sort) : "sort";
+  const dir = qy.dir === "desc" ? "DESC" : "ASC";
+  const total = (db().prepare(`SELECT COUNT(*) c FROM ${e.table} WHERE ${where.join(" AND ")}`).get(...args) as { c: number }).c;
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  const page = Math.min(Math.max(qy.page ?? 1, 1), pages);
+  const rows = db().prepare(`SELECT * FROM ${e.table} WHERE ${where.join(" AND ")} ORDER BY ${sort} ${dir}, id ASC LIMIT ? OFFSET ?`).all(...args, perPage, (page - 1) * perPage) as Row[];
+  return { rows, total, page, perPage, pages };
+}
 
-const SAFE_URL = /^(\/|#|https?:\/\/|mailto:|tel:)/i;
+export const getRow = (e: Entity, id: number) => db().prepare(`SELECT * FROM ${e.table} WHERE id = ?`).get(id) as Row | undefined;
 
 export function mediaRoot() {
   return path.resolve(/*turbopackIgnore: true*/ path.dirname(process.env.ICAFE_DB_PATH || "./data/icafe.db"), "media");
@@ -49,8 +81,8 @@ async function readFields(fields: Field[], form: FormData, current?: Row): Promi
       v = Number(form.get(fl.name) ?? 0) || 0;
     } else {
       v = String(form.get(fl.name) ?? "").trim();
-      if (fl.required && !v) return { values, error: `الحقل «${fl.label}» مطلوب.` };
-      if (fl.type === "url" && v && !SAFE_URL.test(v as string)) return { values, error: `«${fl.label}» لازم يبدأ بـ / أو https:// أو mailto: أو tel:` };
+      const bad = checkField(fl, v);
+      if (bad) return { values, error: bad };
     }
     values[fl.name] = v;
   }
@@ -62,8 +94,7 @@ export async function saveRow(e: Entity, id: number | null, form: FormData, user
   if (id && !existing) return { ok: false, error: "السجل غير موجود." };
   const { values, error } = await readFields(e.fields, form, existing);
   if (error) return { ok: false, error };
-  if (e.key === "pages" && !/^[a-z0-9][a-z0-9-]*$/.test(String(values.slug))) return { ok: false, error: "الـ slug حروف إنجليزية صغيرة وأرقام وشرطات فقط." };
-  if (e.key === "nav" && values.parent_id && id && Number(values.parent_id) === id) return { ok: false, error: "الرابط لا يتبع نفسه." };
+    if (e.key === "nav" && values.parent_id && id && Number(values.parent_id) === id) return { ok: false, error: "الرابط لا يتبع نفسه." };
   const sort: number = form.get("sort") != null && form.get("sort") !== "" ? Number(form.get("sort")) : (existing?.sort as number) ?? ((db().prepare(`SELECT COALESCE(MAX(sort),0)+10 s FROM ${e.table}`).get() as { s: number }).s);
   const published = form.get("published") ? 1 : 0;
   const t = now();

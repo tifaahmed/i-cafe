@@ -1,41 +1,63 @@
 // Every repeating thing on the site is a table the dashboard can add to, hide, reorder and trash.
+export type FieldType = "text" | "textarea" | "markdown" | "url" | "slug" | "phone" | "email" | "number" | "bool" | "date" | "select" | "icon" | "image" | "color" | "parent" | "relation" | "gps";
 export type Field = {
   name: string;
   label: string;
-  type: "text" | "textarea" | "url" | "image" | "select" | "number" | "parent";
+  type: FieldType;
   options?: [string, string][];
   required?: boolean;
   hint?: string;
+  maxLength?: number;
+  unique?: boolean;
+  secret?: boolean;                 // never searched, listed or logged in clear
+  seo?: "title" | "description";    // counts toward the SEO tab limits (title <= 58, description 70-160)
+  relation?: { entity: string; many?: boolean };
+  readonlyAfterPublish?: boolean;   // slug: locked after the first publish
 };
+
+/** Sidebar groups, in order. One list drives the sidebar, the places search and the breadcrumbs. */
+export const NAV_GROUPS = ["محتوى الموقع", "نصوص وصور الموقع", "المتجر (من ibusiness)", "العملاء والرسائل", "الإعدادات", "النظام"] as const;
+export type GroupKey = (typeof NAV_GROUPS)[number];
+
+export type SiteLink = { label: string; url: string };
 export type Entity = {
   key: string;            // url segment
   table: string;
   label: string;          // singular
   plural: string;
-  group: "محتوى الموقع";
+  group: GroupKey;
+  icon: string;           // sidebar / places-search icon name
+  color: string;          // its colour
+  perm: string;           // permission resource name (verbs: view, create, edit, hide, trash, restore, delete, export)
+  hidden: boolean;        // rows can be hidden from the site without deleting (the `published` switch)
+  sortable: boolean;      // rows are ordered by hand
+  trash: boolean;         // soft delete -> joins the single combined trash
+  seo: boolean;           // every row is a public page -> has the SEO tab
+  siteLinks: (row: Record<string, unknown>) => SiteLink[];   // "On the site" buttons; [] = the row has no public page of its own
+  children?: { entity: string; fk: string; onDelete: "block" | "trash" }[];   // delete shows these first
+  external?: false;       // ibusiness data is read-only and lives outside this registry
   fields: Field[];
   title: string;          // column shown as the record's name
   extra?: string[];       // more columns shown in the list
   searchable: string[];   // text columns searched by "where is this text?"
-  publicUrl?: (row: Record<string, unknown>) => string | null;
-};
+  };
 
 const ICONS: [string, string][] = [["truck", "شاحنة"], ["payment", "دفع"], ["cup", "فنجان"], ["shield", "درع"], ["bean", "حبة بن"]];
 export const NAV_LOCATIONS: [string, string][] = [["header", "الهيدر (القائمة العلوية)"], ["footer_shop", "الفوتر — تسوّق"], ["footer_help", "الفوتر — مساعدة"]];
 
 export const entities: Entity[] = [
   {
-    key: "nav", table: "nav_links", label: "رابط قائمة", plural: "روابط القوائم", group: "محتوى الموقع", title: "label", extra: ["location", "href"],
+    key: "nav", group: "محتوى الموقع", icon: "menu", color: "#0ea5e9", perm: "nav", hidden: true, sortable: true, trash: true, seo: false, siteLinks: () => [{ label: "الصفحة الرئيسية", url: "/" }], children: [{ entity: "nav", fk: "parent_id", onDelete: "trash" }], table: "nav_links", label: "رابط قائمة", plural: "روابط القوائم", title: "label", extra: ["location", "href"],
     searchable: ["label", "href"],
     fields: [
       { name: "location", label: "مكان القائمة", type: "select", options: NAV_LOCATIONS, required: true },
       { name: "parent_id", label: "تابع لرابط (قائمة منسدلة)", type: "parent", hint: "اتركه فاضي لو رابط رئيسي." },
       { name: "label", label: "النص", type: "text", required: true },
-      { name: "href", label: "الرابط", type: "url", required: true, hint: "مثال: /pages/about أو https://…" },
+      { name: "href", label: "الرابط", type: "url", required: true, hint: "رابط داخلي يبدأ بـ / أو رابط كامل يبدأ بـ https://" },
     ],
   },
   {
-    key: "faq", table: "faq_items", label: "سؤال", plural: "الأسئلة الشائعة", group: "محتوى الموقع", title: "question",
+    key: "faq", group: "محتوى الموقع", icon: "help", color: "#8b5cf6", perm: "faq", hidden: true, sortable: true, trash: true, seo: false, siteLinks: () => [{ label: "الصفحة الرئيسية", url: "/#faq" }], table: "faq_items", label: "سؤال", plural: "الأسئلة الشائعة", title: "question",
     searchable: ["question", "answer"],
     fields: [
       { name: "question", label: "السؤال", type: "text", required: true },
@@ -43,7 +65,7 @@ export const entities: Entity[] = [
     ],
   },
   {
-    key: "tiles", table: "home_tiles", label: "بلاطة", plural: "بلاطات الصفحة الرئيسية", group: "محتوى الموقع", title: "title", extra: ["href"],
+    key: "tiles", group: "محتوى الموقع", icon: "grid", color: "#f59e0b", perm: "tiles", hidden: true, sortable: true, trash: true, seo: false, siteLinks: () => [{ label: "الصفحة الرئيسية", url: "/" }], table: "home_tiles", label: "بلاطة", plural: "بلاطات الصفحة الرئيسية", title: "title", extra: ["href"],
     searchable: ["title", "text", "href"],
     fields: [
       { name: "title", label: "العنوان", type: "text", required: true },
@@ -53,32 +75,31 @@ export const entities: Entity[] = [
     ],
   },
   {
-    key: "services", table: "service_items", label: "خدمة", plural: "الخدمات", group: "محتوى الموقع", title: "title", extra: ["href"],
+    key: "services", group: "محتوى الموقع", icon: "truck", color: "#10b981", perm: "services", hidden: true, sortable: true, trash: true, seo: false, siteLinks: () => [{ label: "الصفحة الرئيسية", url: "/" }], table: "service_items", label: "خدمة", plural: "الخدمات", title: "title", extra: ["href"],
     searchable: ["title", "text", "href"],
     fields: [
       { name: "title", label: "العنوان", type: "text", required: true },
       { name: "text", label: "الوصف", type: "text" },
       { name: "href", label: "الرابط", type: "url", required: true },
-      { name: "icon", label: "الأيقونة", type: "select", options: ICONS },
+      { name: "icon", label: "الأيقونة", type: "icon", options: ICONS },
     ],
   },
   {
-    key: "pages", table: "pages", label: "صفحة", plural: "الصفحات", group: "محتوى الموقع", title: "title", extra: ["slug"],
+    key: "pages", group: "محتوى الموقع", icon: "file", color: "#ef4444", perm: "pages", hidden: true, sortable: true, trash: true, seo: true, siteLinks: (r) => [{ label: "صفحة الموقع", url: r.slug === "privacy-policy" ? `/policies/${r.slug}` : `/pages/${r.slug}` }], table: "pages", label: "صفحة", plural: "الصفحات", title: "title", extra: ["slug"],
     searchable: ["title", "slug", "body", "meta_description"],
-    publicUrl: (r) => (String(r.slug).endsWith("-policy") && r.slug === "privacy-policy" ? `/policies/${r.slug}` : `/pages/${r.slug}`),
     fields: [
-      { name: "title", label: "عنوان الصفحة", type: "text", required: true },
-      { name: "slug", label: "الرابط (slug)", type: "text", required: true, hint: "حروف إنجليزية وأرقام وشرطات، مثال: about" },
-      { name: "body", label: "المحتوى", type: "textarea", hint: "HTML مسموح (عناوين وفقرات وروابط)." },
-      { name: "meta_description", label: "وصف محركات البحث", type: "text" },
+      { name: "title", label: "عنوان الصفحة", type: "text", required: true, seo: "title", maxLength: 58 },
+      { name: "slug", label: "الرابط (slug)", type: "slug", required: true, hint: "حروف إنجليزية صغيرة وأرقام وشرطات فقط", seo: undefined, unique: true, readonlyAfterPublish: true },
+      { name: "body", label: "المحتوى", type: "markdown", hint: "عناوين وفقرات وروابط وجداول؛ بيتنضّف قبل الحفظ." },
+      { name: "meta_description", label: "وصف محركات البحث", type: "text", seo: "description", maxLength: 160 },
     ],
   },
   {
-    key: "redirects", table: "redirects", label: "تحويل", plural: "تحويلات الروابط القديمة", group: "محتوى الموقع", title: "from_path", extra: ["to_path"],
+    key: "redirects", group: "محتوى الموقع", icon: "redirect", color: "#64748b", perm: "redirects", hidden: true, sortable: true, trash: true, seo: false, siteLinks: (r) => [{ label: "الرابط القديم", url: String(r.from_path) }], table: "redirects", label: "تحويل", plural: "تحويلات الروابط القديمة", title: "from_path", extra: ["to_path"],
     searchable: ["from_path", "to_path"],
     fields: [
-      { name: "from_path", label: "الرابط القديم", type: "url", required: true, hint: "مثال: /products/espresso (بدون ? وما بعدها)" },
-      { name: "to_path", label: "يتحوّل إلى", type: "url", required: true, hint: "مثال: /collections/all أو /products/اسم-المنتج-الجديد" },
+      { name: "from_path", label: "الرابط القديم", type: "url", required: true, hint: "المسار القديم بدون ? وما بعدها، يبدأ بـ /" },
+      { name: "to_path", label: "يتحوّل إلى", type: "url", required: true, hint: "المسار الجديد داخل الموقع، يبدأ بـ /" },
     ],
   },
 ];

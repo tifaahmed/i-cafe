@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { getOffers, getProducts } from "@/lib/catalog";
 import { runSync } from "../../actions";
+import MediaImage from "@/components/admin/MediaImage";
 
 const dt = (s?: string | null) => (s ? s.slice(0, 16).replace("T", " ") : "—");
 
@@ -28,12 +29,12 @@ export default function Store() {
       </div>
       <div className="card"><h2>المنتجات الظاهرة ({products.length}){removed.p ? <span className="pill warn" style={{ marginInlineStart: 8 }}>{removed.p} اتشال من الموقع</span> : null}</h2>
         <table><tbody>{products.map((p) => (
-          <tr key={p.id}><td><img className="thumb" src={p.image} alt="" /></td><td>{p.title}</td><td>{p.productType}</td><td dir="ltr">LE {p.variants[0].price.toFixed(2)}</td><td><span className={`pill ${p.variants[0].available ? "ok" : "warn"}`}>{p.variants[0].available ? "متاح للشراء" : "غير متاح"}</span></td></tr>
+          <tr key={p.id}><td><MediaImage src={p.image} /></td><td>{p.title}</td><td>{p.productType}</td><td dir="ltr">LE {p.variants[0].price.toFixed(2)}</td><td><span className={`pill ${p.variants[0].available ? "ok" : "warn"}`}>{p.variants[0].available ? "متاح للشراء" : "غير متاح"}</span></td></tr>
         ))}{products.length === 0 && <tr><td>لا توجد منتجات معلّمة «يظهر في iCafe».</td></tr>}</tbody></table>
       </div>
       <div className="card"><h2>العروض الظاهرة ({offers.length}){removed.o ? <span className="pill warn" style={{ marginInlineStart: 8 }}>{removed.o} اتشال</span> : null}</h2>
         <table><tbody>{offers.map((o) => (
-          <tr key={o.id}><td><img className="thumb" src={o.image ?? ""} alt="" /></td><td>{o.title}</td><td>{o.place}</td><td dir="ltr">{o.price != null ? `LE ${o.price.toFixed(2)}` : ""}</td></tr>
+          <tr key={o.id}><td><MediaImage src={o.image ?? ""} /></td><td>{o.title}</td><td>{o.place}</td><td dir="ltr">{o.price != null ? `LE ${o.price.toFixed(2)}` : ""}</td></tr>
         ))}{offers.length === 0 && <tr><td>لا توجد عروض معلّمة «يظهر في iCafe».</td></tr>}</tbody></table>
       </div>
       <div className="card"><h2>سجل التحديثات</h2>

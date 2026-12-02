@@ -79,7 +79,7 @@ export function searchDatabase(q: string, kinds: Kind[]): { tables: TableHit[]; 
     const labelOf = (n: string) => e.fields.find((f) => f.name === n)?.label ?? n;
     scan(e.plural, e.table, rows.map((r) => ({
       id: Number(r.id), title: String(r[e.title] ?? ""), trashed: !!r.deleted_at, deletedAt: r.deleted_at ? String(r.deleted_at) : undefined,
-      editUrl: `/ibusinessc/e/${e.key}/${r.id}`, openUrl: e.publicUrl?.(r) ?? undefined,
+      editUrl: `/ibusinessc/e/${e.key}/${r.id}`, openUrl: e.siteLinks(r)[0]?.url,
       values: e.searchable.map((c) => ({ field: labelOf(c), text: String(r[c] ?? "") })),
     })));
   }
