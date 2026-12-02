@@ -54,3 +54,7 @@ PROGRESS: [~] استكشاف ibusiness_medical API  [ ] تصميم  [ ] تنفي
 PROGRESS2: [x] 1 ibusiness additive (migration شغالة محليًا بعد backup ~/db-backups؛ منتج 1 رجع show_on_icafe=false)  [x] 2 i-cafe infra (sqlite+sync+webhook+cron+scheduler، متجرّب end-to-end)  [x] 3 الرئيسية من الكاش (Finder/quick-pair بيختفوا لو منتجاتهم مش موجودة)  [x] 4 dashboard كامل: auth + CRUD + سلة + audit + مزامنة + settings + الباحثين (متجرّبين). ناقص: إدارة المستخدمين، صلاحيات لكل جدول، AI للباحث
 - ibusiness_medical تعديلات (لسه ما اتعملهاش commit هناك — بتاع المستخدم): migration 2026_12_02_100000 + Product/Offer model + Requests + Actions + ProductStore.js/ProductForm.vue/OfferStore.js/OfferForm.vue + Admin*EditResource + IcafeCatalogController (GET /api/v1/partner/icafe/{products,offers} بمفتاح X-Api-Key) + IcafeWebhook/IcafeSyncObserver (يبعت POST موقّع HMAC على ICAFE_WEBHOOK_URL) + config/services.php + routes/api.php. المفتاح في .env هناك (PARTNER_API_KEY) — ما يتكتبش في git هنا.
 - تشغيل محلي: php artisan serve --port=8004 (ibusiness) ؛ i-cafe .env.local: ICAFE_API_URL, ICAFE_API_KEY, ICAFE_WEBHOOK_SECRET.
+
+## طلب المستخدم (بعد الداشبورد)
+"http://localhost:3001/pages/about 404 — This page could not be found." → عمل route صفحات المحتوى /pages/[slug] (+ /policies/[slug]) من جدول pages، وتعبئتها من محتوى icafe.fun.
+PROGRESS3: [x] route pages+policies  [x] seed من icafe.fun (11 صفحة، صور في public/images/pages)  [x] متحقق desktop؛ ناقص: الموبايل، فورم صفحة التواصل (اتشال — محتاج endpoint)

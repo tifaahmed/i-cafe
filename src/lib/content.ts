@@ -1,5 +1,6 @@
 import { db, getSetting, now } from "./db";
 import * as D from "./content-defaults";
+import seedPages from "@/data/seed-pages.json";
 
 /** Seeds the site's original content once per empty table (additive: never overwrites what the dashboard holds). */
 let seeded = false;
@@ -23,6 +24,10 @@ function seed() {
     if (!(d.prepare("SELECT 1 FROM home_tiles LIMIT 1").get())) {
       const ins = d.prepare("INSERT INTO home_tiles (title, text, href, image, sort, created_at, updated_at) VALUES (?,?,?,?,?,?,?)");
       D.seedTiles.forEach(([a, b, c, e], i) => ins.run(a, b, c, e, i * 10, t, t));
+    }
+    if (!(d.prepare("SELECT 1 FROM pages LIMIT 1").get())) {
+      const ins = d.prepare("INSERT INTO pages (slug, title, body, meta_description, sort, created_at, updated_at) VALUES (?,?,?,?,?,?,?)");
+      (seedPages as { slug: string; title: string; body: string; meta_description: string }[]).forEach((pg, i) => ins.run(pg.slug, pg.title, pg.body, pg.meta_description, i * 10, t, t));
     }
     if (!(d.prepare("SELECT 1 FROM service_items LIMIT 1").get())) {
       const ins = d.prepare("INSERT INTO service_items (title, text, href, icon, sort, created_at, updated_at) VALUES (?,?,?,?,?,?,?)");

@@ -65,7 +65,7 @@ export const entities: Entity[] = [
   {
     key: "pages", table: "pages", label: "صفحة", plural: "الصفحات", group: "محتوى الموقع", title: "title", extra: ["slug"],
     searchable: ["title", "slug", "body", "meta_description"],
-    publicUrl: (r) => `/pages/${r.slug}`,
+    publicUrl: (r) => (String(r.slug).endsWith("-policy") && r.slug === "privacy-policy" ? `/policies/${r.slug}` : `/pages/${r.slug}`),
     fields: [
       { name: "title", label: "عنوان الصفحة", type: "text", required: true },
       { name: "slug", label: "الرابط (slug)", type: "text", required: true, hint: "حروف إنجليزية وأرقام وشرطات، مثال: about" },
