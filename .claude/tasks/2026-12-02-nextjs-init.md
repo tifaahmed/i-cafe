@@ -10,4 +10,4 @@
 ## PROGRESS
 - [x] create-next-app (built OK)
 - [x] commit
-- [ ] push إلى origin main
+- [x] push إلى origin main (a7fdaa0)
