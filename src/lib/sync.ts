@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
-import { db, now } from "./db";
+import { db, getSetting, now, setSetting } from "./db";
 
 /**
  * Pulls what ibusiness_medical exposes for this site (only items ticked "Show on the iCafe site"),
@@ -10,7 +10,7 @@ import { db, now } from "./db";
  * Runs: once a day, from the dashboard button, from the signed webhook, and after a dashboard edit.
  * Nothing is hard-deleted: an item that disappears upstream gets `removed_at` and is hidden.
  */
-export type SyncKind = "products" | "offers" | "categories" | "all";
+export type SyncKind = "products" | "offers" | "categories" | "otp" | "all";
 export type SyncSource = "daily" | "button" | "webhook" | "startup" | "edit";
 export type SyncResult = { kind: string; ok: boolean; count: number; changed: number; error?: string };
 
@@ -92,6 +92,26 @@ async function syncTable(table: Table, endpoint: string): Promise<SyncResult> {
   return { kind, ok: true, count: items.length, changed };
 }
 
+/** The phone-login (OTP) policy of ibusiness, kept here as a read-only copy for the dashboard (never any code). */
+export type OtpPolicy = {
+  sms_enabled_setting: boolean; sms_gateway_configured: boolean; delivers_by_sms: boolean;
+  fixed_code_set: boolean; fixed_code_length: number | null; code_length: number; ttl_minutes: number; message_template: string;
+  master: { enabled: boolean; active: boolean; length: number | null; expires_at: string | null }; members_with_fixed_code: number;
+};
+async function syncOtp(): Promise<SyncResult> {
+  const json = await api("/icafe/otp");
+  const data = json.data as OtpPolicy | undefined;
+  if (!data) throw new Error("empty OTP answer");
+  const before = getSetting<(OtpPolicy & { fetched_at: string }) | null>("ext.otp", null);
+  const same = !!before && JSON.stringify({ ...before, fetched_at: "" }) === JSON.stringify({ ...data, fetched_at: "" });
+  setSetting("ext.otp", { ...data, fetched_at: now() });
+  const changed = same ? 0 : 1;
+  return { kind: "otp", ok: true, count: 1, changed };
+}
+export function getOtpPolicy(): (OtpPolicy & { fetched_at: string }) | null {
+  return getSetting<(OtpPolicy & { fetched_at: string }) | null>("ext.otp", null);
+}
+
 let running: Promise<SyncResult[]> | null = null;
 
 export function syncExternal(kind: SyncKind, source: SyncSource): Promise<SyncResult[]> {
@@ -102,6 +122,13 @@ export function syncExternal(kind: SyncKind, source: SyncSource): Promise<SyncRe
     if (kind === "products" || kind === "all") jobs.push(["products", "ext_products", "/icafe/products"]);
     if (kind === "offers" || kind === "all") jobs.push(["offers", "ext_offers", "/icafe/offers"]);
     if (kind === "categories" || kind === "all") jobs.unshift(["categories", "ext_categories", "/icafe/categories"]);
+    if (kind === "otp" || kind === "all") {
+      const t0 = Date.now(), started = now();
+      let r: SyncResult;
+      try { r = await syncOtp(); } catch (e) { r = { kind: "otp", ok: false, count: 0, changed: 0, error: e instanceof Error ? e.message : String(e) }; }
+      db().prepare("INSERT INTO ext_sync_log (kind, source, ok, count, changed, error, started_at, duration_ms) VALUES (?,?,?,?,?,?,?,?)").run(r.kind, source, r.ok ? 1 : 0, r.count, r.changed, r.error ?? null, started, Date.now() - t0);
+      results.push(r);
+    }
     for (const [k, table, ep] of jobs) {
       const t0 = Date.now();
       const started = now();

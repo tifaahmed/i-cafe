@@ -90,7 +90,7 @@ export async function saveGroupAction(key: string, _prev: { error?: string; ok?:
   publish();
   return { ok: true };
 }
-export async function runSync(kind: "products" | "offers" | "categories" | "all") {
+export async function runSync(kind: "products" | "offers" | "categories" | "otp" | "all") {
   const user = await requireUser();
   await syncExternal(kind, "button");
   audit(user.id, "sync", "external", kind);
