@@ -35,13 +35,8 @@ export default function Header({ menu, logo }: { menu: MenuItem[]; logo: string 
               <nav className="hdt-navigation hdt-text-center">
                 <ul id="hdt-nav-ul" className="hdt-nav__ul hdt-inline-flex hdt-align-center hdt-justify-center">
                   {menu.map((m) => (
-                    <li key={m.href + m.label} className="ic-dd" style={{ position: "relative" }}>
-                      <a href={m.href} aria-current={m.href === "/" ? "page" : undefined}>{m.label}{m.children.length ? " ▾" : ""}</a>
-                      {m.children.length > 0 && (
-                        <ul className="ic-dd__menu">
-                          {m.children.map((c) => <li key={c.href + c.label}><a href={c.href}>{c.label}</a></li>)}
-                        </ul>
-                      )}
+                    <li key={m.href + m.label}>
+                      <a href={m.href} aria-current={m.href === "/" ? "page" : undefined}>{m.label}</a>
                     </li>
                   ))}
                 </ul>
@@ -59,7 +54,7 @@ export default function Header({ menu, logo }: { menu: MenuItem[]; logo: string 
         </div>
         {open && (
           <nav className="ic-wrap" style={{ background: "#fffaf4", padding: 16, borderRadius: 12, marginTop: 8 }}>
-            {menu.flatMap((m) => [{ label: m.label, href: m.href }, ...m.children]).map((m) => <a key={m.href + m.label} href={m.href} style={{ display: "block", padding: "10px 0", color: "#33251f" }}>{m.label}</a>)}
+            {menu.map((m) => <a key={m.href + m.label} href={m.href} style={{ display: "block", padding: "10px 0", color: "#33251f" }}>{m.label}</a>)}
           </nav>
         )}
       </div>
