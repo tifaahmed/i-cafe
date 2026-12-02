@@ -1,15 +1,17 @@
 "use client";
 import { useRef, useState } from "react";
 import Card from "./Card";
-import { byHandle } from "@/data/products";
+import type { Product } from "@/data/products";
 
-const filters = [["all", "الكل"], ["turkish", "البن التركي"], ["espresso", "الإسبريسو"], ["instant", "سريعة الذوبان"], ["cocoa", "الكاكاو"]] as const;
+type Item = Product & { productType?: string };
 
-export default function ProductsPanel(p: { heading: string; text: string; handles: string[]; buttonLabel: string; buttonHref: string }) {
+export default function ProductsPanel(p: { heading: string; text: string; items: Item[]; buttonLabel: string; buttonHref: string }) {
   const [f, setF] = useState<string>("all");
   const track = useRef<HTMLDivElement>(null);
   const scroll = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * -380, behavior: "smooth" }); // RTL
-  const items = p.handles.map(byHandle).filter((x) => f === "all" || x.category === f);
+  const types = [...new Set(p.items.map((x) => x.productType).filter(Boolean))] as string[];
+  const filters: [string, string][] = [["all", "الكل"], ...types.map((x): [string, string] => [x, x])];
+  const items = p.items.filter((x) => f === "all" || x.productType === f);
   return (
     <section className="ic-panel ic-panel--products">
       <div className="ic-wrap ic-space">
@@ -24,7 +26,7 @@ export default function ProductsPanel(p: { heading: string; text: string; handle
           </div>
         </div>
         <div className="ic-filters" aria-label="تصفية المنتجات">
-          {filters.map(([k, l]) => (
+          {filters.length > 2 && filters.map(([k, l]) => (
             <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)}>{l}</button>
           ))}
         </div>

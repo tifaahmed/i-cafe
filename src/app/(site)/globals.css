@@ -1,18 +1,18 @@
-@import "../styles/theme/base.css";
-@import "../styles/theme/theme.css";
-@import "../styles/theme/icafe-search.css";
-@import "../styles/theme/icafe-growth.css";
-@import "../styles/theme/icafe-brand.css";
-@import "../styles/theme/icafe-commerce.css";
-@import "../styles/theme/icafe-atelier.css";
-@import "../styles/theme/icafe-v5.css";
-@import "../styles/theme/icafe-v6.css";
-@import "../styles/theme/icafe-v7.css";
-@import "../styles/theme/icafe-v8.css";
-@import "../styles/theme/icafe-v11.css";
-@import "../styles/theme/icafe-header-v12.css";
-@import "../styles/theme/icafe-drawer-v12.css";
-@import "../styles/theme/icafe-motion-v16.css";
+@import "../../styles/theme/base.css";
+@import "../../styles/theme/theme.css";
+@import "../../styles/theme/icafe-search.css";
+@import "../../styles/theme/icafe-growth.css";
+@import "../../styles/theme/icafe-brand.css";
+@import "../../styles/theme/icafe-commerce.css";
+@import "../../styles/theme/icafe-atelier.css";
+@import "../../styles/theme/icafe-v5.css";
+@import "../../styles/theme/icafe-v6.css";
+@import "../../styles/theme/icafe-v7.css";
+@import "../../styles/theme/icafe-v8.css";
+@import "../../styles/theme/icafe-v11.css";
+@import "../../styles/theme/icafe-header-v12.css";
+@import "../../styles/theme/icafe-drawer-v12.css";
+@import "../../styles/theme/icafe-motion-v16.css";
 
 /* متغيرات الثيم (مأخوذة من config/settings_data.json) */
 :root {

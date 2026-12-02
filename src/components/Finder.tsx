@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Card from "./Card";
-import { byHandle } from "@/data/products";
+import type { Product } from "@/data/products";
 
 const roasts = [["light", "فاتح"], ["medium", "وسط"], ["dark", "غامق"]] as const;
 const map = {
@@ -9,7 +9,8 @@ const map = {
   spiced: { light: "light-turkish-coffee-cardamom", medium: "medium-turkish-coffee-spiced", dark: "dark-turkish-coffee-spiced" },
 };
 
-export default function Finder({ heading, text }: { heading: string; text: string }) {
+export default function Finder({ heading, text, products }: { heading: string; text: string; products: Product[] }) {
+  const byHandle = (h: string) => products.find((x) => x.handle === h)!;
   const [roast, setRoast] = useState<"light" | "medium" | "dark">("medium");
   const [blend, setBlend] = useState<"plain" | "spiced">("plain");
   return (

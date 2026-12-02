@@ -35,3 +35,22 @@ PROGRESS: [x] 1 صور حقيقية  [x] 2 منتجات حقيقية (من HTML 
 5. الأنيميشن (icafe-motion-*.js) في الآخر.
 - السيرفرات 3111–3115: المستخدم هيقفلها بنفسه.
 PROGRESS: [~] commit الرئيسية  [ ] CSV  [ ] المنتج  [ ] المجموعات  [ ] السلة  [ ] المحتوى  [ ] موبايل  [ ] أنيميشن
+
+## مهمة جديدة (2026-12-02) — منتجات من API + داشبورد منفصل (حرفياً)
+"المنتجات هتيجي من هنا ~/projects/deilar/ibusiness_medical عن طريق api ياريت تعمل ده وتخلى انه يظهر فقط لو انا حددت checkbox على المنتج انه يظهر
+وانا عايز داش بورد فى المشروع هنا منفصله ibusinessc عشان محتويات الموقع من غير المنتجات والعروض والطلبات لكن الباقى بيجي من الداشبورد ديه
+الطلبات والعروض والمنتجات بتيجي من ubusiness
+وللعلم انا عايز داشبورد متناسبه مع next عشان ميكونش فيه تاثير على الاداء
+وانا عايز ان اى بيانات هتيجي من برا موقعى تتخزن عندى بحيث انى اجيبها فقط مره يوميا او لما اضغط على زرار فى الداشبورد الخاصه بيا او لما اعدل او اضيف او مسح اى حاجه تبع الطلبات والمنتجات والعروض"
+(ملاحظة: غالباً ubusiness = ibusiness_medical — للتأكيد)
+قواعد global تنطبق: الباحثين في أول صفحة الداشبورد، كل متكرر قابل للإضافة/الحذف من اللوحة (collections)، عدم الحذف/الكتابة فوق + backup.
+PROGRESS: [~] استكشاف ibusiness_medical API  [ ] تصميم  [ ] تنفيذ
+
+### قرارات (جواب المستخدم على الأسئلة)
+- قاعدة بيانات الداشبورد/الكاش: SQLite. الاستضافة: VPS/سيرفر خاص (Node دايم، ملفات على الديسك).
+- العروض = موديل Offer (عروض عامة، /api/v1/offers) — نفس checkbox «يظهر في iCafe».
+- تعديل ibusiness_medical: إضافة فقط (migration إضافي + checkbox + endpoint) من غير commit هناك ومن غير لمس ملفات موجودة (فيه تعديلات غير مرفوعة للمستخدم).
+- الخطة: (1) ibusiness_medical: عمود show_on_icafe على products+offers + حقل في الفورم + endpoint key-gated + webhook عند الحفظ/الحذف. (2) i-cafe: route groups (site)/(admin) بـ root layouts منفصلة، SQLite، طبقة كاش للبيانات الخارجية (يومي + زر + webhook). (3) الموقع يقرأ المنتجات/العروض من الكاش. (4) داشبورد /ibusinessc: auth، جداول المحتوى (nav_links, faq, tiles, services, settings, pages…) بسلة محذوفات، الصفحة الأولى فيها الباحثين، لوحة المزامنة. (5) الطلبات عبر /api/v1/partner/orders.
+PROGRESS2: [x] 1 ibusiness additive (migration شغالة محليًا بعد backup ~/db-backups، منتج رقم 1 اتعلّم show_on_icafe للاختبار — ارجعه false في الآخر)  [x] 2 i-cafe infra (sqlite+sync+webhook+cron+scheduler، متجرّب end-to-end)  [x] 3 الرئيسية من الكاش (Finder/quick-pair بيختفوا لو منتجاتهم مش موجودة)  [ ] 4 dashboard  [ ] 5 orders/cart
+- ibusiness_medical تعديلات (لسه ما اتعملهاش commit هناك — بتاع المستخدم): migration 2026_12_02_100000 + Product/Offer model + Requests + Actions + ProductStore.js/ProductForm.vue/OfferStore.js/OfferForm.vue + Admin*EditResource + IcafeCatalogController (GET /api/v1/partner/icafe/{products,offers} بمفتاح X-Api-Key) + IcafeWebhook/IcafeSyncObserver (يبعت POST موقّع HMAC على ICAFE_WEBHOOK_URL) + config/services.php + routes/api.php. المفتاح في .env هناك (PARTNER_API_KEY) — ما يتكتبش في git هنا.
+- تشغيل محلي: php artisan serve --port=8004 (ibusiness) ؛ i-cafe .env.local: ICAFE_API_URL, ICAFE_API_KEY, ICAFE_WEBHOOK_SECRET.

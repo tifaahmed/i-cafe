@@ -1,0 +1,62 @@
+// Additive migrations only (CREATE TABLE / ADD COLUMN). Never DROP — see the owner's no-delete rule.
+export const migrations: { id: string; sql: string }[] = [
+  {
+    id: "001_core",
+    sql: `
+      CREATE TABLE ext_products (
+        id INTEGER PRIMARY KEY,            -- id in ibusiness_medical
+        slug TEXT NOT NULL,
+        data TEXT NOT NULL,                -- full JSON as sent (name/description are {ar,en})
+        image_local TEXT,                  -- file under data/media
+        gallery_local TEXT,                -- JSON array of local files
+        remote_updated_at TEXT,
+        fetched_at TEXT NOT NULL,
+        removed_at TEXT                    -- no longer ticked "Show on iCafe" / deleted upstream (kept, hidden)
+      );
+      CREATE INDEX ext_products_slug ON ext_products(slug);
+      CREATE TABLE ext_offers (
+        id INTEGER PRIMARY KEY,
+        slug TEXT NOT NULL,
+        data TEXT NOT NULL,
+        image_local TEXT,
+        remote_updated_at TEXT,
+        fetched_at TEXT NOT NULL,
+        removed_at TEXT
+      );
+      CREATE TABLE ext_sync_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,                -- products | offers | all
+        source TEXT NOT NULL,              -- daily | button | webhook | startup | edit
+        ok INTEGER NOT NULL,
+        count INTEGER,
+        changed INTEGER,
+        error TEXT,
+        started_at TEXT NOT NULL,
+        duration_ms INTEGER
+      );
+      CREATE TABLE admin_users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'editor',   -- super | editor
+        created_at TEXT NOT NULL,
+        disabled_at TEXT
+      );
+      CREATE TABLE audit_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
+        action TEXT NOT NULL,
+        entity TEXT NOT NULL,
+        entity_id TEXT,
+        detail TEXT,
+        at TEXT NOT NULL
+      );
+      CREATE TABLE settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `,
+  },
+];

@@ -3,7 +3,8 @@ import ProductsPanel from "@/components/ProductsPanel";
 import Card from "@/components/Card";
 import QuickCross from "@/components/QuickCross";
 import Icon from "@/components/Icon";
-import { byHandle } from "@/data/products";
+import { getProducts, getOffers } from "@/lib/catalog";
+import { money } from "@/data/products";
 
 const collections = [
   ["البن التركي", "/collections/frontpage", "/images/shop/icafe-editorial-brewing-2026.png", "سادة أو محوج، بدرجة التحميص اللي تحبها."],
@@ -11,8 +12,6 @@ const collections = [
   ["قهوة سريعة التحضير", "/collections/قهوة-سريعة-التحضير", "/images/shop/icafe-editorial-instant-2026.png", "قهوتك السريعة، من غير ماكينة."],
   ["كاكو", "/collections/كاكو", "/images/shop/icafe-editorial-cocoa-2026.png", "للمشروبات ووصفات البيت."],
 ];
-const allHandles = ["medium-turkish-coffee-plain", "dark-turkish-coffee-spiced", "espresso", "instant-coffee", "light-turkish-coffee-plain", "medium-turkish-coffee-spiced", "dark-turkish-coffee-plain", "light-turkish-coffee-cardamom", "cocoa-powder"];
-const best = ["medium-turkish-coffee-spiced", "medium-turkish-coffee-plain", "light-turkish-coffee-plain", "light-turkish-coffee-cardamom"];
 const faq = [
   ["الشحن بياخد وقت قد إيه؟", "مدة التوصيل التقديرية من يومين إلى 5 أيام عمل، وفقًا لسياسة الشحن. قيمة الشحن النهائية بتظهر قبل تأكيد الطلب."],
   ["أقدر أدفع عند الاستلام؟", "الدفع عند الاستلام متاح، وكمان الدفع الإلكتروني عن طريق Paymob. وسائل الدفع المتاحة بتظهر في خطوة الدفع."],
@@ -21,6 +20,13 @@ const faq = [
 const roastTable = [["light", "فاتح", "طابع أخف ورائحة واضحة.", "light-turkish-coffee-plain"], ["medium", "وسط", "توازن بين الرائحة والقوام.", "medium-turkish-coffee-plain"], ["dark", "غامق", "طابع محمص أعمق.", "dark-turkish-coffee-plain"]];
 
 export default function Home() {
+  const catalog = getProducts();
+  const offers = getOffers();
+  const bySlug = (h: string) => catalog.find((p) => p.handle === h);
+  const finderHandles = ["light-turkish-coffee-plain", "medium-turkish-coffee-plain", "dark-turkish-coffee-plain", "light-turkish-coffee-cardamom", "medium-turkish-coffee-spiced", "dark-turkish-coffee-spiced"];
+  const hasFinder = finderHandles.every(bySlug);
+  const pair = [bySlug("cocoa-powder"), bySlug("instant-coffee")].filter(Boolean) as typeof catalog;
+  const best = catalog.slice(0, 4);
   return (
     <>
       {/* hero */}
@@ -57,9 +63,9 @@ export default function Home() {
         </nav>
       </div></section>
 
-      <Finder heading="محتار تبدأ بإيه؟" text="اختار درجة التحميص، وبعدها سادة أو محوج بالحبهان. هنوصلك للبن المناسب لاختيارك." />
+      {hasFinder && <Finder products={catalog} heading="محتار تبدأ بإيه؟" text="اختار درجة التحميص، وبعدها سادة أو محوج بالحبهان. هنوصلك للبن المناسب لاختيارك." />}
 
-      <ProductsPanel heading="اكتشف قهوتك الجاية" text="<p>اختار الوزن والتوليفة من الكارت، وضيف فنجانك الجاي لسلتك.</p>" handles={allHandles} buttonLabel="تسوّق كل المنتجات" buttonHref="/collections/all" />
+      {catalog.length > 0 && <ProductsPanel heading="اكتشف قهوتك الجاية" text="<p>اختار من منتجاتنا، وضيف فنجانك الجاي لسلتك.</p>" items={catalog} buttonLabel="تسوّق كل المنتجات" buttonHref="/collections/all" />}
 
       {/* turkish banner */}
       <section className="ic-panel ic-turkish-banner" aria-labelledby="ic-turkish-title">
@@ -110,17 +116,16 @@ export default function Home() {
       </div></section>
 
       {/* quick pair */}
-      <section className="ic-panel ic-quick-pair"><div className="ic-wrap ic-space"><div className="ic-quick-pair__layout">
+      {pair.length > 0 && <section className="ic-panel ic-quick-pair"><div className="ic-wrap ic-space"><div className="ic-quick-pair__layout">
         <header>
           <h2>قعدة واحدة. وأكتر من مزاج.</h2>
           <p className="ic-prose">جنب قهوتك، خلّي للبيت اختيار تاني: كاكاو للمشروبات ووصفات الحلو، أو قهوة سريعة للأوقات المستعجلة.</p>
           <span className="ic-quick-pair__note">كل إضافة عبوة مستقلة بوزن وسعر واضحين. اختار الإضافة اللي تناسب يومك.</span>
         </header>
         <div className="ic-quick-pair__cards">
-          <QuickCross item={byHandle("cocoa-powder")} use="لمشروب شوكولاتة أو وصفة حلو جنب قهوتك" />
-          <QuickCross item={byHandle("instant-coffee")} use="قهوتك السريعة للأيام اللي مفيهاش وقت" />
+          {pair.map((p) => <QuickCross key={p.handle} item={p} use="اختيار يكمّل قهوتك" />)}
         </div>
-      </div></div></section>
+      </div></div></section>}
 
       {/* brewing */}
       <section className="ic-panel ic-editorial ic-editorial--brewing"><div className="ic-wrap ic-space">
@@ -139,13 +144,35 @@ export default function Home() {
       </div></section>
 
       {/* bestsellers */}
-      <section className="ic-panel ic-discovery ic-discovery--bestsellers"><div className="ic-wrap ic-space">
+      {best.length > 0 && <section className="ic-panel ic-discovery ic-discovery--bestsellers"><div className="ic-wrap ic-space">
         <header className="ic-section-head"><div>
-          <h2>البن التركي الأكثر مبيعًا</h2>
-          <p className="ic-prose">اختيارات البن التركي الأكثر طلبًا، بتحميص وتوليفة على ذوقك.</p>
+          <h2>اخترنا لك</h2>
+          <p className="ic-prose">مجموعة مختارة من منتجاتنا.</p>
         </div></header>
-        <div className="ic-discovery__track">{best.map((h) => <Card key={h} item={byHandle(h)} />)}</div>
-      </div></section>
+        <div className="ic-discovery__track">{best.map((p) => <Card key={p.handle} item={p} />)}</div>
+      </div></section>}
+
+
+      {/* offers (from ibusiness_medical, only items ticked "Show on the iCafe site") */}
+      {offers.length > 0 && (
+        <section className="ic-panel ic-discovery ic-offers"><div className="ic-wrap ic-space">
+          <header className="ic-section-head"><div><h2>عروض مميزة</h2></div></header>
+          <div className="ic-discovery__track">
+            {offers.map((o) => (
+              <article key={o.id} className="ic-card ic-atelier">
+                <div className="ic-atelier__gallery"><a className="ic-card__media ic-atelier__media" href={`/offers/${o.slug}`} aria-label={o.title}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="ic-card__image ic-atelier__image" src={o.image ?? ""} alt={o.title} loading="lazy" />
+                </a></div>
+                <div className="ic-atelier__purchase"><header className="ic-atelier__heading">
+                  <div className="ic-atelier__copy"><h3><a href={`/offers/${o.slug}`}>{o.title}</a></h3><p>{o.place ?? o.text}</p></div>
+                  <div className="ic-atelier__buyline"><p className="ic-atelier__price">{o.price != null ? money(o.price) : ""}</p></div>
+                </header></div>
+              </article>
+            ))}
+          </div>
+        </div></section>
+      )}
 
       {/* services */}
       <section className="ic-panel ic-editorial ic-editorial--services"><div className="ic-wrap ic-space">
