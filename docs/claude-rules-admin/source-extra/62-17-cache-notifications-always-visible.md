@@ -1,0 +1,9 @@
+# 17. Cache notifications — always visible
+
+> Portable rule section extracted from the Remote Pro Ai `CLAUDE.md`. Adapt names and paths to the new project.
+
+## 17. Cache notifications — always visible
+
+- **Every page load announces its source**: a toast says **"Loaded from the cache — no server call"** or **"Loaded fresh from the server"** (with the path). `<CacheToasts />` is mounted once in `layouts/app/app-sidebar-layout.tsx`; don't remove it or add a second one.
+- **What "from the cache" means.** The page cache (Inertia prefetch cache, 1 h) lives in the **tab's memory**: a page is cached after you hover/press a link to it, then opens without any request. A full reload, a typed URL, the login redirect or a page never hovered before always comes from the server and is announced as fresh — **once per full load**, never again on in-app navigations (the first-load toast is skipped when a navigation already announced itself). The cache events are watched from app start (`startCacheLog()` in `admin.tsx`), not from a layout that remounts on every page. **Never send a notice from a layout/page `useEffect`** — every page renders its own layout, which remounts on each navigation (the bug behind "always fresh", see `docs/UI-RULES.md` §7).
+- **Every submit that clears the cache lists what was deleted**: after a successful write/logout/language switch a toast shows **"N related cached pages were deleted"** with the page paths (the cached pages that carried the model's tag + `dashboard`, or all of them for auth/settings — NOT for a language switch, which flushes nothing: the caches are per language, see the language rule at the top). All flushing goes through `flushPages(tags | 'all')` in `lib/cache-log.ts`, which keeps the registry of cached pages — **never call `router.flushAll()` / `router.flushByCacheTags()` anywhere else** (`StructureTest` enforces it, and that `<CacheToasts>` is in the layout). Strings are in `lang/{en,ar}.json`.

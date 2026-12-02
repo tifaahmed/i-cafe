@@ -1,0 +1,5 @@
+# every tab, step and popup on the whole site is in the URL (user rule)
+
+> Portable rule extracted from the Remote Pro Ai `CLAUDE.md`. Copy this file into the new project's `docs/claude-rules/` and merge it into its `CLAUDE.md`. Replace project names (Remote Pro Ai, paths such as `Modules/Admin`) with the new project's.
+
+**IMPORTANT — every tab, step and popup on the whole site is in the URL (user rule).** A multi-step form's current step is `?step=2` (first step = no parameter; opening that link opens that step only if the steps before it are complete, otherwise the first incomplete one — done once in the `data-multistep` code of `main.js`, so a new multi-step form needs nothing), an open popup is `?popup=welcome|contact` (`dialogSet` in `main.js`; a new popup is registered in its `POPUPS` map and restored on load, except a "result" popup such as «message sent», which is never re-opened from a link), and tabs / filters follow the next rule. Never keep the state of a tab, step or popup only in the DOM or in React state.

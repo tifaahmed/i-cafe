@@ -1,0 +1,10 @@
+# Performance — a page loads only what it needs to open; everything else comes after (user rule 2026-11-10, EVERY dashboard, now and future)
+
+**Owner's words:** «Performance matters a lot to me; nothing needs to load everything just to move to a page — work on the important and the rest after.»
+
+1. **Opening a page = its essentials only.** The first response carries what the person looks at first (the table's first page, the numbers, the form). Everything secondary is DEFERRED: `Inertia::defer(fn () => …, 'group')` for a panel that follows the page (the people of each console on `/admin/door-activity`), a small JSON endpoint called when a button is pressed or a section is opened (the AI prompt of a notification problem, the people list of the «switch person» banner, the counters strip, the table-info popup), and background work after first paint (the table's full download starts only after a short wait or on scroll — CLAUDE.md §19). Never build a large text, read files or run per-row queries on page load for something the person has not asked for.
+2. **Heavy code is loaded on demand.** A big library (`exceljs`), a big data file (`lang/ar.json` for the Excel headers) or a rarely used popup is `import()`ed when used, never imported statically by a list page.
+3. **No per-row work.** Relations/roles/permissions are eager-loaded once (`with('roles')`), a file is read once per process (`RecordChanges::title`), a catalog is built once; no query, file read or JSON decode inside a loop over rows or tables.
+4. **Shared Inertia props are lazy closures** that cost nothing when not needed (`impersonating` reads the session only). A new shared prop must be cheap or deferred.
+5. **Live features cost nothing when idle:** the polling fallback runs only while a screen listens, the tab is visible and the websocket is down; a live row fetches ONE record, never the whole table; a notice burst is one line.
+6. **Before shipping a page:** open it and ask «what here is not needed for the first view?» and defer it; keep `ListQueryCountTest`-style limits on list pages. A page-load regression is a bug even if every test is green.

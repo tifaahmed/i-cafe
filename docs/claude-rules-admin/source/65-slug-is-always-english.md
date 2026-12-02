@@ -1,0 +1,5 @@
+# A slug is ALWAYS English, ONE per record (user rule)
+
+> Portable rule extracted from the Remote Pro Ai `CLAUDE.md`. Copy this file into the new project's `docs/claude-rules/` and merge it into its `CLAUDE.md`. Replace project names and paths.
+
+**IMPORTANT — a slug is ALWAYS English, ONE per record (user rule 2026-10-21).** Every record with its own URL has a single `slug` column (unique, lowercase a–z, 0–9 and hyphens, generated from the English title) — never `slug_ar`/`slug_en`, never an Arabic or translated slug, never a slug per language. The Arabic and English pages differ only by the language prefix (`/en/hire/ai-engineer`, `/ar/hire/ai-engineer`). The slug is the English words of the record and does not change when the Arabic title changes; change it only deliberately, and then add a row to `redirects` from the old URL. Validate it in the Store/Update request (`regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/`, `unique`), show it read-only on edit pages that are already published, and build every URL from `slug` only. Rule file: `docs/claude-rules/64-slug-is-always-english.md`.

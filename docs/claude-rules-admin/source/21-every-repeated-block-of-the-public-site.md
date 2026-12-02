@@ -1,0 +1,5 @@
+# every repeated block of the public site is an editable LIST (user rule)
+
+> Portable rule extracted from the Remote Pro Ai `CLAUDE.md`. Copy this file into the new project's `docs/claude-rules/` and merge it into its `CLAUDE.md`. Replace project names (Remote Pro Ai, paths such as `Modules/Admin`) with the new project's.
+
+**IMPORTANT — every repeated block of the public site is an editable LIST (user rule).** Anything shown as items — FAQ questions, steps, «day by day» cards, table rows, definition pairs, any card grid — must be addable, deletable and re-orderable in the dashboard (Site pages → edit → **Lists**), never N copy-pasted blocks in a page's JSX. A page renders `list('l1').map(it => …it.t('f1')…)` (`@/site/list`), items are slots `l1-i{n}-f{k}`; the FAQPage schema follows the FAQ items. A new page writes its repeated blocks as lists from the start; an existing page is converted with `node scripts/site-lists-convert.mjs {Page}` (details, verification with `scripts/snap.mjs`, the exceptions that stay in code: `docs/PAGE-CONTENT-RULES.md` "Lists").

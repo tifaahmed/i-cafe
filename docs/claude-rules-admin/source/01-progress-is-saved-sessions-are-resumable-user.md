@@ -1,0 +1,5 @@
+# PROGRESS IS SAVED, SESSIONS ARE RESUMABLE (user rule, the most important process rule)
+
+> Portable rule extracted from the Remote Pro Ai `CLAUDE.md`. Copy this file into the new project's `docs/claude-rules/` and merge it into its `CLAUDE.md`. Replace project names (Remote Pro Ai, paths such as `Modules/Admin`) with the new project's.
+
+**IMPORTANT — PROGRESS IS SAVED, SESSIONS ARE RESUMABLE (user rule, the most important process rule).** `docs/PROGRESS.md` is the resume file: **read it at the START of every session** (before anything else), run its "Safety checks" (`git stash list` must be empty — a leftover stash means a comparison died mid-way: `git stash pop`), and continue with the first unchecked "Next step". **Update it after every finished step and BEFORE every long or risky operation** (builds, screenshot runs, `git stash`, migrations, generators) — a terminal that closes or a task that breaks must never lose the plan, the state or the way back. When the user adds a task, add it to the table there at once; when a task finishes, tick it and say what was verified. Never end a session with the file out of date.

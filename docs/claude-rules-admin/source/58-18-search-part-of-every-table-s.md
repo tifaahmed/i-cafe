@@ -1,0 +1,9 @@
+# 18. Search — part of every table's filter bar: name + created date
+
+> Portable rule section extracted from the Remote Pro Ai `CLAUDE.md`. Adapt names and paths to the new project.
+
+## 18. Search — part of every table's filter bar: name + created date
+
+- **Search is inside the filter bar and works exactly like the filters** (one component, one card): `<FilterBar filters={filters} total={…} />` always shows, on top (also on phones, and while the filters are hidden), a **name** box and a **created from / created to** date range. The name box is the same fuzzy suggestion box as a filter (`FuzzySelect`): it lists the existing names in both languages (typos tolerated); the **first suggestion is "Search for “what I typed”"** (every record containing it), the others are exact names. Dates apply when picked; × clears one field; **Clear all** clears search and filters; there is **no Search/Reset button** — nothing is applied by a different gesture than the filters. Server side (`?search=&created_from=&created_to=`), the page size is kept. `make:feature` generates it.
+- Backend: the List controller passes the name columns to the same object — `ListFilters::for(Model::class, [filters…], searchColumns: ['title', 'title_en'])` — and `$filters->apply()` / `$filters->forPage()` handle filters AND search (`filters.search` and the cached name suggestions `filters.names` on the page); the engine is `App\Support\ListSearch`. Name columns = the model's title/name fields, **both languages** for a bilingual pair; column names come from the controller, never the request. `%`/`_` in the text are literal; invalid dates/arrays are ignored. Created dates are **days of the display timezone** converted to the UTC range they cover (`created_at` is stored in UTC).
+- Enforced by `StructureTest::test_every_list_has_search`; each list test checks the name search (either language), the date range and bad input.
