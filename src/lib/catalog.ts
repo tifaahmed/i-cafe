@@ -5,7 +5,7 @@ type L = Record<string, string> | string | null | undefined;
 const pick = (v: L, lang = "ar") => (typeof v === "string" ? v : v?.[lang] || v?.ar || v?.en || "");
 const strip = (h: string) => h.replace(/<[^>]*>/g, " ").replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim();
 
-export type CatalogProduct = Product & { id: number; description: string; productType: string; typeSlug: string; mediaGallery: string[] };
+export type CatalogProduct = Product & { memberPrice: number | null; id: number; description: string; productType: string; typeSlug: string; mediaGallery: string[] };
 export type CatalogOffer = { id: number; slug: string; title: string; text: string; price: number | null; oldPrice: number | null; image: string | null; place: string | null; phone: string | null };
 
 const media = (f: string | null | undefined) => (f ? `/media/ext/${f}` : "/images/shop/icafe-logo-transparent.png");
@@ -15,10 +15,15 @@ export function getProducts(lang = "ar"): CatalogProduct[] {
   const rows = db().prepare("SELECT data, image_local, gallery_local FROM ext_products WHERE removed_at IS NULL ORDER BY id").all() as { data: string; image_local: string | null; gallery_local: string | null }[];
   return rows.map((r) => {
     const p = JSON.parse(r.data);
-    const price = Number(p.price ?? p.new_price ?? 0);
+    // ibusiness: new_price is what a card holder pays; old_price (when higher) is the regular price everyone else pays.
+    const newP = p.new_price == null ? null : Number(p.new_price), oldP = p.old_price == null ? null : Number(p.old_price);
+    const regular = oldP != null && newP != null && oldP > newP ? oldP : (newP ?? oldP ?? Number(p.price ?? 0));
+    const price = regular;
+    const memberPrice = newP != null && newP < regular ? newP : null;
     const type = p.product_type ? pick(p.product_type.name, lang) : "";
     return {
       id: p.id,
+      memberPrice,
       handle: p.slug,
       title: pick(p.name, lang),
       category: "other" as unknown as Product["category"],

@@ -74,3 +74,7 @@ PROGRESS6: [x]1 ibusiness: migration 110000 (بعد backup) + model + form + end
 
 ## طلب المستخدم (رد على سؤالي عن إتمام الطلب): "اعمل ده بناءً على البيانات بتاعت ibusiness" (يعني: زرار «إتمام الطلب» يبعت الطلب لـ ibusiness عبر POST /api/v1/partner/orders بحسب حقول ibusiness)
 PROGRESS7: [x]1 متطلبات الطلب اتقرت (name/phone/address/payment_type + items slug/qty، IP+UA) [x]2 /checkout + server actions (quote + placeOrder، cod فقط) [~]3 متجرّب: السلة→checkout→ملخص وشحن 35→رسائل تحقق. ما بعتش طلب حقيقي (بيبعت إيصال وبيكتب في قاعدة المستخدم) [x]4 /order/[code]. ملاحظة: أسماء المحافظات من ibusiness إنجليزي.
+
+## طلب المستخدم: /checkout
+"خلى البيانات بشكل افضل واعرض صوره المنتج وخليني اعرف اروح عليه، وحطلى مكان احط فيه كارت ديلر وبياتكد منه عن طريق api. حط نجمه حمراء جنب الخانه الى لازم تتملى. خلى اختار المحافظه popup"
+PROGRESS8: [x]1 تصميم (أقسام: بيانات التوصيل، كارت ديلر، ملخص sticky) [x]2 صورة المنتج + رابط (تاب جديد) [x]3 كارت ديلر: endpoint جديد /partner/memberships/check في ibusiness (yes/no + انتهاء فقط، throttle 20/د) + سعر العضو في الـquote [x]4 نجمة حمراء [x]5 المحافظة popup بحث [x]6 متجرّب. تصحيح: السعر العادي = old_price، new_price = سعر العضو (كان الموقع بيعرض سعر العضو للكل).

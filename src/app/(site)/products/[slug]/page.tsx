@@ -21,7 +21,8 @@ export default async function ProductPage({ params }: Props) {
       <img src={p.image} alt={p.title} style={{ width: "100%", borderRadius: 16 }} />
       <div>
         <h1>{p.title}</h1>
-        <p style={{ fontSize: "1.4rem" }}>{money(p.variants[0].price)}</p>
+        <p style={{ fontSize: "1.4rem", marginBottom: 0 }}>{money(p.variants[0].price)}</p>
+        {p.memberPrice != null && <p style={{ marginTop: ".2rem", color: "#8a4b2a" }}>سعر حامل كارت ديلر: <b>{money(p.memberPrice)}</b></p>}
         <p>{p.summary}</p>
         <div style={{ whiteSpace: "pre-line" }}>{p.description}</div>
         <AddToCart disabled={!p.variants[0].available} line={{ id: p.id, handle: p.handle, title: p.title, image: p.image, price: p.variants[0].price }} />
