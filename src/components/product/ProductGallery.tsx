@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/components/UiText";
 
 export default function ProductGallery({ images, name, banner }: { images: string[]; name: string; banner: { text: string; color: string; bg: string; shadow: string } | null }) {
+  const t = useT();
   const [i, setI] = useState(0);
   const [open, setOpen] = useState(false);
   const n = images.length;
@@ -16,7 +18,7 @@ export default function ProductGallery({ images, name, banner }: { images: strin
 
   return (
     <div className="pp-gallery">
-      <button type="button" className="pp-stage" onClick={() => setOpen(true)} aria-label="تكبير الصورة">
+      <button type="button" className="pp-stage" onClick={() => setOpen(true)} aria-label={t("gallery.zoom")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={images[i]} alt={name} />
         {banner?.text && <span className="pp-ribbon" style={{ color: banner.color, background: banner.bg, boxShadow: `0 4px 14px ${banner.shadow}` }}>{banner.text}</span>}
@@ -25,7 +27,7 @@ export default function ProductGallery({ images, name, banner }: { images: strin
       {n > 1 && (
         <div className="pp-thumbs" role="tablist">
           {images.map((src, k) => (
-            <button key={src} type="button" role="tab" aria-selected={k === i} className={k === i ? "on" : ""} onClick={() => setI(k)} aria-label={`صورة ${k + 1}`}>
+            <button key={src} type="button" role="tab" aria-selected={k === i} className={k === i ? "on" : ""} onClick={() => setI(k)} aria-label={t("gallery.image_n", { n: k + 1 })}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" loading="lazy" />
             </button>
@@ -34,11 +36,11 @@ export default function ProductGallery({ images, name, banner }: { images: strin
       )}
       {open && (
         <div className="pp-lightbox" role="dialog" aria-modal="true" aria-label={name} onClick={() => setOpen(false)}>
-          <button type="button" className="pp-lb-close" aria-label="إغلاق" onClick={() => setOpen(false)}>✕</button>
-          {n > 1 && <button type="button" className="pp-lb-nav next" aria-label="التالي" onClick={(e) => { e.stopPropagation(); go(-1); }}>‹</button>}
+          <button type="button" className="pp-lb-close" aria-label={t("gallery.close")} onClick={() => setOpen(false)}>✕</button>
+          {n > 1 && <button type="button" className="pp-lb-nav next" aria-label={t("shop.next")} onClick={(e) => { e.stopPropagation(); go(-1); }}>‹</button>}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={images[i]} alt={name} onClick={(e) => e.stopPropagation()} />
-          {n > 1 && <button type="button" className="pp-lb-nav prev" aria-label="السابق" onClick={(e) => { e.stopPropagation(); go(1); }}>›</button>}
+          {n > 1 && <button type="button" className="pp-lb-nav prev" aria-label={t("shop.prev")} onClick={(e) => { e.stopPropagation(); go(1); }}>›</button>}
           <span className="pp-lb-count">{i + 1} / {n}</span>
         </div>
       )}

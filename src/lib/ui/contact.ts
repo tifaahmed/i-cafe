@@ -12,6 +12,8 @@ export const contactTexts: Record<string, string> = {
   "contact.send": "إرسال",
   "contact.sending": "جارٍ الإرسال…",
   "newsletter.placeholder": "بريدك الإلكتروني",
+  "newsletter.email_label": "البريد الإلكتروني",
+  "footer.meeza_alt": "ميزة",
   "newsletter.button": "اشترك",
   "newsletter.thanks": "تم الاشتراك، شكرًا لك.",
   "footer.shop": "تسوّق",

@@ -2,8 +2,10 @@
 import { useState } from "react";
 import { addToCart } from "@/lib/cart";
 import { money, optionValues, type Product } from "@/data/products";
+import { useT } from "@/components/UiText";
 
 export default function Card({ item }: { item: Product }) {
+  const t = useT();
   const first = item.variants.find((v) => v.available) ?? item.variants[0];
   const [sel, setSel] = useState<string[]>(first.options);
   const [qty, setQty] = useState(1);
@@ -40,7 +42,7 @@ export default function Card({ item }: { item: Product }) {
           <div className={`ic-atelier__config${!blends ? " ic-atelier__config--single" : ""}`}>
             {weights.length > 1 && (
               <fieldset className="ic-atelier__weights">
-                <legend>الوزن</legend>
+                <legend>{t("card.weight")}</legend>
                 <div className="ic-atelier__weight-values">
                   {weights.map((w) => (
                     <label key={w}>
@@ -54,9 +56,9 @@ export default function Card({ item }: { item: Product }) {
             )}
             {blends && (
               <label className="ic-atelier__blend">
-                <span>التوليفة</span>
+                <span>{t("card.blend")}</span>
                 <span className="ic-atelier__select">
-                  <select value={sel[1]} onChange={(e) => pick(1, e.target.value)} aria-label="التوليفة">
+                  <select value={sel[1]} onChange={(e) => pick(1, e.target.value)} aria-label={t("card.blend")}>
                     {blends.map((b) => (
                       <option key={b}>{b}</option>
                     ))}
@@ -74,14 +76,14 @@ export default function Card({ item }: { item: Product }) {
             <div className="ic-atelier__buyline">
               <p className="ic-atelier__price" aria-live="polite">{money(price)}</p>
               <div className="ic-atelier__quantity" dir="ltr">
-                <button type="button" aria-label="تقليل" onClick={() => setQty(Math.max(1, qty - 1))}><span aria-hidden="true">−</span></button>
-                <input type="number" min={1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} inputMode="numeric" aria-label={`الكمية — ${item.title}`} />
-                <button type="button" aria-label="زيادة" onClick={() => setQty(qty + 1)}><span aria-hidden="true">+</span></button>
+                <button type="button" aria-label={t("shop.decrease")} onClick={() => setQty(Math.max(1, qty - 1))}><span aria-hidden="true">−</span></button>
+                <input type="number" min={1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} inputMode="numeric" aria-label={t("card.qty_for", { title: item.title })} />
+                <button type="button" aria-label={t("shop.increase")} onClick={() => setQty(qty + 1)}><span aria-hidden="true">+</span></button>
               </div>
             </div>
           </header>
           <div className="ic-atelier__footer">
-            <button type="submit" className="ic-atelier__add"><span>{added ? "تمت الإضافة ✓" : "اضف الى سلتك"}</span></button>
+            <button type="submit" className="ic-atelier__add"><span>{added ? t("shop.added") : t("shop.add_to_cart")}</span></button>
           </div>
         </form>
       </div>

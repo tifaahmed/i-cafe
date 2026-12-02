@@ -1,4 +1,5 @@
 import { money, type Product } from "@/data/products";
+import { uiText } from "@/lib/ui-text";
 
 export default function QuickCross({ item, use }: { item: Product; use: string }) {
   const v = item.variants[0];
@@ -16,7 +17,7 @@ export default function QuickCross({ item, use }: { item: Product; use: string }
         <strong className="ic-quick-cross__price">{money(v.price)}</strong>
       </div>
       <form className="ic-quick-cross__form">
-        <button type="button" className="ic-quick-cross__add"><span>اضف الى سلتك</span><span aria-hidden="true">＋</span></button>
+        <button type="button" className="ic-quick-cross__add"><span>{uiText("shop.add_to_cart")}</span><span aria-hidden="true">＋</span></button>
       </form>
     </article>
   );

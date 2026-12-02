@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import CartCount from "./CartCount";
+import { useT } from "@/components/UiText";
 
 export type MenuItem = { label: string; href: string; children: { label: string; href: string }[] };
 
 export default function Header({ menu, logo }: { menu: MenuItem[]; logo: string }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -19,7 +21,7 @@ export default function Header({ menu, logo }: { menu: MenuItem[]; logo: string 
         <div className="hdt-container-full hdt-px-15">
           <div data-header-height className="hdt-flex hdt-align-center hdt-spacing-15 md:hdt-px-15 hdt-px-10">
             <div className="lg:hdt-hidden md:hdt-custom-col-4 hdt-custom-col-3">
-              <button className="hdt-push-menu-btn hdt-menu-bar hdt-flex hdt-justify-center hdt-align-center" aria-label="القائمة" onClick={() => setOpen(!open)}>
+              <button className="hdt-push-menu-btn hdt-menu-bar hdt-flex hdt-justify-center hdt-align-center" aria-label={t("header.menu")} onClick={() => setOpen(!open)}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
               </button>
             </div>
@@ -43,13 +45,13 @@ export default function Header({ menu, logo }: { menu: MenuItem[]; logo: string 
               </nav>
             </div>
             <div className="hdt-flex hdt-justify-end hdt-site-top_nav">
-              <div className="hdt-site-nav_icon"><a href="/search" aria-label="بحث">
+              <div className="hdt-site-nav_icon"><a href="/search" aria-label={t("header.search")}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
               </a></div>
-              <div className="hdt-site-nav_icon"><a href="/account" aria-label="حسابي">
+              <div className="hdt-site-nav_icon"><a href="/account" aria-label={t("header.account")}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg>
               </a></div>
-              <div className="hdt-site-nav_icon"><a href="/cart" aria-label="السلة" style={{ position: "relative" }}><CartCount />
+              <div className="hdt-site-nav_icon"><a href="/cart" aria-label={t("header.cart")} style={{ position: "relative" }}><CartCount />
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0" /></svg>
               </a></div>
             </div>

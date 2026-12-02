@@ -30,7 +30,7 @@ export default function Footer() {
           <div className="ic-footer-v11__newsletter">
             <h2>{site.newsletter_heading}</h2>
             <p id="nl-text">{site.newsletter_text}</p>
-            <NewsletterForm t={{ email: "البريد الإلكتروني", placeholder: t["newsletter.placeholder"], button: t["newsletter.button"], thanks: t["newsletter.thanks"] }} />
+            <NewsletterForm t={{ email: t["newsletter.email_label"], placeholder: t["newsletter.placeholder"], button: t["newsletter.button"], thanks: t["newsletter.thanks"] }} />
           </div>
           {chans.length > 0 && <details className="ic-footer-v11__links" open><summary><h3>{t["footer.contact"]}</h3><span aria-hidden="true" /></summary><nav aria-label={t["footer.contact"]}>{chans.map((c) => <a key={c.id} href={channelHref(c)!} rel="noopener" target={channelHref(c)!.startsWith("http") ? "_blank" : undefined}>{c.label}</a>)}</nav></details>}
         </div>
@@ -42,7 +42,7 @@ export default function Footer() {
           <div className="ic-footer-v11__payments"><span>{t["footer.payment_methods"]}</span>
             <div className="ic-payments"><span>Visa</span><span>Mastercard</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <span className="ic-local-payment ic-local-payment--meeza"><img src="/images/shop/icafe-meeza.png" width={32} height={20} alt="ميزة" /></span>
+              <span className="ic-local-payment ic-local-payment--meeza"><img src="/images/shop/icafe-meeza.png" width={32} height={20} alt={t["footer.meeza_alt"]} /></span>
               <span>{t["footer.cod"]}</span></div>
           </div>
           <p>© 2026 {site.copyright}</p>

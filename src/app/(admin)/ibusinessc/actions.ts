@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit, db } from "@/lib/db";
-import { bootstrapAdmin, endSession, noteFailure, requirePerm, startSession, tooManyAttempts, verifyPassword } from "@/lib/auth";
+import { bootstrapAdmin, endSession, requireSuper, noteFailure, requirePerm, startSession, tooManyAttempts, verifyPassword } from "@/lib/auth";
 import { deleteForever, move, restoreRow, revertRow, saveGroup, saveRow, setPublished, trashRow } from "@/lib/crud";
 import { revertValues } from "@/lib/history";
 import { entity } from "@/lib/entities";
@@ -25,6 +25,12 @@ export async function login(_prev: { error?: string } | undefined, form: FormDat
   await startSession(u.id);
   audit(u.id, "login", "admin_users", u.id);
   redirect("/ibusinessc");
+}
+export async function resetPanel() {
+  const u = await requireSuper();
+  audit(u.id, "reset_panel", "admin_users", u.id);
+  await endSession();
+  redirect("/ibusinessc/login");
 }
 export async function logout() {
   await endSession();

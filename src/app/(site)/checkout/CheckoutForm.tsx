@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useT } from "@/components/UiText";
 import { clearCart, useCart } from "@/lib/cart";
 import { money } from "@/data/products";
 import { checkCard, placeOrder, quote, type PlaceState } from "./actions";
@@ -20,6 +21,7 @@ function Field({ label, required, error, children }: { label: string; required?:
 }
 
 export default function CheckoutForm({ governorates, customer }: { governorates: string[]; customer: { name: string; phone: string } | null }) {
+  const t = useT();
   const lines = useCart();
   const items = lines.map((l) => ({ slug: l.handle, quantity: l.qty }));
   const key = JSON.stringify(items);
@@ -61,57 +63,57 @@ export default function CheckoutForm({ governorates, customer }: { governorates:
     setCardState({ kind: "busy" });
     const r = await checkCard(cardNo);
     if (!r.ok) return setCardState({ kind: "err", text: r.message });
-    if (r.valid) { setAppliedCard(cardNo.trim()); setCardState({ kind: "ok", text: `كارت ديلر ساري${r.expires ? ` حتى ${r.expires}` : ""} — سعر العضو اتطبّق.` }); }
-    else { setAppliedCard(""); setCardState({ kind: "bad", text: "الكارت مش موجود أو منتهي. هتدفع السعر العادي." }); }
+    if (r.valid) { setAppliedCard(cardNo.trim()); setCardState({ kind: "ok", text: t("checkout.card_valid", { expires: r.expires ? t("checkout.card_valid_until", { date: r.expires }) : "" }) }); }
+    else { setAppliedCard(""); setCardState({ kind: "bad", text: t("checkout.card_invalid") }); }
   }
 
-  if (!lines.length && !state.ok) return <><p>السلة فاضية.</p><a href="/collections/all">تصفح المنتجات</a></>;
+  if (!lines.length && !state.ok) return <><p>{t("cart.empty")}</p><a href="/collections/all">{t("cart.browse")}</a></>;
   const e = state.errors ?? {};
 
   return (
     <form action={action} style={{ display: "grid", gap: "1.5rem", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))", alignItems: "start" }}>
       <div>
         <section style={card}>
-          <h2 style={{ marginTop: 0, fontSize: "1.15rem" }}>بيانات التوصيل</h2>
-          <p style={{ margin: "0 0 1rem", fontSize: ".85rem", opacity: .75 }}>الخانات اللي جنبها <Req /> لازم تتملى.</p>
-          <Field label="الاسم بالكامل" required error={e.name}><input name="name" required autoComplete="name" defaultValue={customer?.name ?? ""} style={input} /></Field>
+          <h2 style={{ marginTop: 0, fontSize: "1.15rem" }}>{t("checkout.delivery_title")}</h2>
+          <p style={{ margin: "0 0 1rem", fontSize: ".85rem", opacity: .75 }}>{t("checkout.required_hint", { star: "*" })}</p>
+          <Field label={t("checkout.full_name")} required error={e.name}><input name="name" required autoComplete="name" defaultValue={customer?.name ?? ""} style={input} /></Field>
           <div style={{ display: "grid", gap: "0 1rem", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))" }}>
-            <Field label="رقم الموبايل" required error={e.phone}>
+            <Field label={t("checkout.phone")} required error={e.phone}>
               <input name="phone" required inputMode="tel" autoComplete="tel" dir="ltr" placeholder="01xxxxxxxxx" value={phone} onChange={(ev) => setPhone(ev.target.value)} readOnly={!!customer} style={{ ...input, textAlign: "right", background: customer ? "#f6efe6" : "#fff" }} />
             </Field>
-            <Field label="الإيميل (اختياري)" error={e.email}><input name="email" type="email" autoComplete="email" dir="ltr" style={{ ...input, textAlign: "right" }} /></Field>
+            <Field label={t("checkout.email_optional")} error={e.email}><input name="email" type="email" autoComplete="email" dir="ltr" style={{ ...input, textAlign: "right" }} /></Field>
           </div>
           <p role="status" style={{ margin: "-.4em 0 1em", fontSize: ".88em", color: acct.kind === "exists" || customer ? "#1b7a3d" : acct.kind === "new" ? "#8a4b2a" : "#b3261e" }}>
-              {customer ? "✓ أنت مسجّل دخول — الطلب هيتسجل على حسابك." : acct.kind === "busy" ? "بنراجع الرقم…" : acct.kind === "exists" ? "✓ عندك حساب بالرقم ده — الطلب هيتسجل عليه وتتابعه من «حسابي»." : acct.kind === "new" ? "هيتعملك حساب جديد بالرقم ده مع الطلب، وتدخل بيه بعد كده بكود يوصلك على الموبايل." : acct.kind === "bad" ? acct.text : ""}
+              {customer ? t("checkout.acct_logged_in") : acct.kind === "busy" ? t("checkout.acct_checking") : acct.kind === "exists" ? t("checkout.acct_exists") : acct.kind === "new" ? t("checkout.acct_new") : acct.kind === "bad" ? acct.text : ""}
             </p>
           <div style={{ display: "grid", gap: "0 1rem", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))" }}>
             <div style={{ marginBottom: "1rem" }}>
-              <div style={{ marginBottom: ".3rem", fontWeight: 600, fontSize: ".95rem" }}>المحافظة<Req /></div>
+              <div style={{ marginBottom: ".3rem", fontWeight: 600, fontSize: ".95rem" }}>{t("checkout.governorate")}<Req /></div>
               <GovPicker options={governorates} value={gov} onChange={setGov} error={e.governorate} />
             </div>
-            <Field label="المدينة / المنطقة"><input name="city" autoComplete="address-level2" style={input} /></Field>
+            <Field label={t("checkout.city")}><input name="city" autoComplete="address-level2" style={input} /></Field>
           </div>
-          <Field label="العنوان بالتفصيل" required error={e.address}><textarea name="address" required rows={3} autoComplete="street-address" placeholder="الشارع، رقم العمارة، الدور، الشقة، علامة مميزة" style={input} /></Field>
-          <Field label="ملاحظات (اختياري)"><textarea name="notes" rows={2} style={input} /></Field>
+          <Field label={t("checkout.address")} required error={e.address}><textarea name="address" required rows={3} autoComplete="street-address" placeholder={t("checkout.address_placeholder")} style={input} /></Field>
+          <Field label={t("checkout.notes_optional")}><textarea name="notes" rows={2} style={input} /></Field>
         </section>
 
         <section style={card}>
-          <h2 style={{ marginTop: 0, fontSize: "1.15rem" }}>كارت ديلر</h2>
-          <p style={{ margin: "0 0 .8rem", fontSize: ".85rem", opacity: .75 }}>عندك كارت؟ اكتب رقمه واضغط تحقق عشان سعر العضو.</p>
+          <h2 style={{ marginTop: 0, fontSize: "1.15rem" }}>{t("checkout.deilar_title")}</h2>
+          <p style={{ margin: "0 0 .8rem", fontSize: ".85rem", opacity: .75 }}>{t("checkout.deilar_hint")}</p>
           <input type="hidden" name="card" value={appliedCard} />
           <div style={{ display: "flex", gap: ".6rem" }}>
-            <input value={cardNo} onChange={(ev) => { setCardNo(ev.target.value); if (appliedCard) { setAppliedCard(""); setCardState({ kind: "idle" }); } }} onKeyDown={(ev) => { if (ev.key === "Enter") { ev.preventDefault(); verify(); } }} inputMode="numeric" dir="ltr" placeholder="رقم الكارت" aria-label="رقم كارت ديلر" style={{ ...input, flex: 1, textAlign: "right" }} />
-            <button type="button" className="ic-button" onClick={verify} disabled={cardState.kind === "busy" || cardNo.trim().length < 3}>{cardState.kind === "busy" ? "…" : "تحقق"}</button>
+            <input value={cardNo} onChange={(ev) => { setCardNo(ev.target.value); if (appliedCard) { setAppliedCard(""); setCardState({ kind: "idle" }); } }} onKeyDown={(ev) => { if (ev.key === "Enter") { ev.preventDefault(); verify(); } }} inputMode="numeric" dir="ltr" placeholder={t("checkout.card_number_placeholder")} aria-label={t("checkout.card_number_aria")} style={{ ...input, flex: 1, textAlign: "right" }} />
+            <button type="button" className="ic-button" onClick={verify} disabled={cardState.kind === "busy" || cardNo.trim().length < 3}>{cardState.kind === "busy" ? "…" : t("checkout.verify")}</button>
           </div>
           {cardState.text && <p role="status" style={{ margin: ".6rem 0 0", color: cardState.kind === "ok" ? "#1b7a3d" : "#b3261e" }}>{cardState.kind === "ok" ? "✓ " : ""}{cardState.text}</p>}
         </section>
       </div>
 
       <aside style={{ ...card, background: "#faf5ee", position: "sticky", top: 100 }}>
-        <h2 style={{ marginTop: 0, fontSize: "1.15rem" }}>ملخص الطلب</h2>
+        <h2 style={{ marginTop: 0, fontSize: "1.15rem" }}>{t("checkout.summary_title")}</h2>
         {lines.map((l) => (
           <div key={l.id} style={{ display: "flex", gap: ".8rem", alignItems: "center", padding: ".6rem 0", borderBottom: "1px solid #eadfd2" }}>
-            <a href={`/products/${l.handle}`} target="_blank" rel="noreferrer" aria-label={`افتح ${l.title}`} style={{ position: "relative", flex: "none" }}>
+            <a href={`/products/${l.handle}`} target="_blank" rel="noreferrer" aria-label={t("checkout.open_product", { title: l.title })} style={{ position: "relative", flex: "none" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={l.image} alt={l.title} width={64} height={64} style={{ objectFit: "cover", borderRadius: 10, display: "block" }} />
               <span style={{ position: "absolute", top: -6, insetInlineEnd: -6, background: "#8a4b2a", color: "#fff", borderRadius: 999, fontSize: 11, minWidth: 18, height: 18, display: "grid", placeItems: "center" }}>{l.qty}</span>
@@ -122,16 +124,16 @@ export default function CheckoutForm({ governorates, customer }: { governorates:
         ))}
         <div style={{ marginTop: ".8rem", display: "grid", gap: ".35rem" }}>
           {q ? <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}><span>المنتجات{appliedCard ? " (سعر العضو)" : ""}</span><b>{money(q.goods)}</b></div>
-            <div style={{ display: "flex", justifyContent: "space-between" }}><span>الشحن{gov ? "" : " (حسب المحافظة)"}</span><b>{money(q.delivery)}</b></div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "1.2rem", paddingTop: ".5rem", borderTop: "1px solid #eadfd2" }}><span>الإجمالي</span><b>{money(q.goods + q.delivery)}</b></div>
-          </> : !qErr && <span style={{ opacity: .6 }}>بنحسب…</span>}
+            <div style={{ display: "flex", justifyContent: "space-between" }}><span>{t("checkout.goods")}{appliedCard ? t("checkout.member_price") : ""}</span><b>{money(q.goods)}</b></div>
+            <div style={{ display: "flex", justifyContent: "space-between" }}><span>{t("checkout.shipping")}{gov ? "" : t("checkout.shipping_by_gov")}</span><b>{money(q.delivery)}</b></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "1.2rem", paddingTop: ".5rem", borderTop: "1px solid #eadfd2" }}><span>{t("checkout.total")}</span><b>{money(q.goods + q.delivery)}</b></div>
+          </> : !qErr && <span style={{ opacity: .6 }}>{t("checkout.calculating")}</span>}
         </div>
         {qErr && <p role="alert" style={{ color: "#b3261e" }}>{qErr}</p>}
-        <p style={{ margin: ".9rem 0" }}>الدفع: <b>عند الاستلام</b></p>
+        <p style={{ margin: ".9rem 0" }}>{t("checkout.payment")} <b>{t("checkout.pay_cod")}</b></p>
         {state.message && <p role="alert" style={{ color: "#b3261e" }}>{state.message}</p>}
-        <button className="ic-button" disabled={pending || !!qErr} style={{ width: "100%" }}>{pending ? "بنبعت الطلب…" : "تأكيد الطلب"}</button>
-        <p style={{ fontSize: ".8rem", opacity: .65, marginBottom: 0 }}>السعر النهائي بيتحسب من المتجر وقت التأكيد.</p>
+        <button className="ic-button" disabled={pending || !!qErr} style={{ width: "100%" }}>{pending ? t("checkout.sending") : t("checkout.confirm")}</button>
+        <p style={{ fontSize: ".8rem", opacity: .65, marginBottom: 0 }}>{t("checkout.final_price_note")}</p>
       </aside>
     </form>
   );

@@ -2,11 +2,12 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import ClientLogger from "./ClientLogger";
+import ResetButton from "./ResetButton";
 
 type Crumb = { href: string; title: string; group: string };
 
 /** The frame: collapsible sidebar (remembered), top bar with the page path, and the light/dark switch (kept in a cookie so the server renders it right). */
-export default function Shell({ sidebar, places, theme, children }: { sidebar: React.ReactNode; places: Crumb[]; theme: "light" | "dark"; children: React.ReactNode }) {
+export default function Shell({ sidebar, places, theme, canReset, children }: { sidebar: React.ReactNode; places: Crumb[]; theme: "light" | "dark"; canReset?: boolean; children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(theme === "dark");
@@ -30,6 +31,7 @@ export default function Shell({ sidebar, places, theme, children }: { sidebar: R
             <a href="/ibusinessc">لوحة التحكم</a>
             {here && here.href !== "/ibusinessc" && <><span aria-hidden="true">/</span><span>{here.group}</span><span aria-hidden="true">/</span><b>{here.title}</b></>}
           </nav>
+          {canReset && <ResetButton />}
           <button className="iconbtn" onClick={toggleTheme} aria-label={dark ? "الثيم الفاتح" : "الثيم الغامق"} title={dark ? "الثيم الفاتح" : "الثيم الغامق"}>{dark ? "☀" : "☾"}</button>
         </header>
         <main className="main">{children}</main>

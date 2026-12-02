@@ -9,6 +9,7 @@ import BuyBox from "@/components/product/BuyBox";
 import StickyBar from "@/components/product/StickyBar";
 import ProductGrid from "@/components/ProductGrid";
 import "./product.css";
+import { uiText } from "@/lib/ui-text";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -42,27 +43,27 @@ export default async function ProductPage({ params }: Props) {
   const all = getProducts();
   const related = [...all.filter((x) => x.typeSlug === p.type?.slug && x.id !== p.id), ...all.filter((x) => x.typeSlug !== p.type?.slug && x.id !== p.id)].slice(0, 4);
   const aboutAr = richText(p.description.ar), aboutEn = richText(p.description.en);
-  const keywords = p.meta.keywords.split(/[,،]/).map((k) => k.trim()).filter(Boolean);
+  const keywords = p.meta.keywords.split(/[,\u060C]/).map((k) => k.trim()).filter(Boolean);
   const facts: [string, string | null][] = [
-    ["القسم", p.type?.name ?? null],
-    ["البائع", p.store],
-    ["السعر العادي", money(p.regular)],
-    ["سعر حامل كارت ديلر", p.memberPrice ? money(p.memberPrice) : null],
-    ["التوفير بالكارت", saving ? `${money(saving)} (${p.discountPct}%)` : null],
-    ["الدفع بنقاط الولاء", p.points.payable ? (p.points.max ? `متاح — حتى ${p.points.max} نقطة` : "متاح") : "غير متاح"],
-    ["الدفع بالمحفظة", p.wallet ? "متاح" : "غير متاح"],
-    ["حالة الطلب", p.purchasable ? "متاح للطلب" : "غير متاح حاليًا"],
-    ["كود المنتج", p.slug],
-    ["أُضيف في", date(p.createdAt)],
-    ["آخر تحديث", date(p.updatedAt)],
+    [uiText("product.fact_category"), p.type?.name ?? null],
+    [uiText("product.fact_seller"), p.store],
+    [uiText("product.fact_regular"), money(p.regular)],
+    [uiText("product.fact_member"), p.memberPrice ? money(p.memberPrice) : null],
+    [uiText("product.fact_saving"), saving ? `${money(saving)} (${p.discountPct}%)` : null],
+    [uiText("product.fact_points"), p.points.payable ? (p.points.max ? uiText("product.available_upto", { n: p.points.max }) : uiText("product.available")) : uiText("product.unavailable")],
+    [uiText("product.fact_wallet"), p.wallet ? uiText("product.available") : uiText("product.unavailable")],
+    [uiText("product.fact_status"), p.purchasable ? uiText("product.orderable") : uiText("product.not_orderable")],
+    [uiText("product.fact_code"), p.slug],
+    [uiText("product.fact_added"), date(p.createdAt)],
+    [uiText("product.fact_updated"), date(p.updatedAt)],
   ];
   const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name.ar, description: p.meta.description || p.subject.ar, image: p.images, sku: p.slug, offers: { "@type": "Offer", priceCurrency: "EGP", price: p.regular, availability: p.purchasable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } };
 
   return (
     <div className="pp" dir="rtl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
-      <nav className="pp-crumbs" aria-label="مسار الصفحة">
-        <a href="/">الرئيسية</a><span>/</span><a href="/collections/all">كل المنتجات</a>
+      <nav className="pp-crumbs" aria-label={uiText("product.breadcrumb")}>
+        <a href="/">{uiText("product.home")}</a><span>/</span><a href="/collections/all">{uiText("product.all_products")}</a>
         {p.type && <><span>/</span><a href={`/collections/${p.type.slug}`}>{p.type.name}</a></>}
       </nav>
 
@@ -82,23 +83,23 @@ export default async function ProductPage({ params }: Props) {
           <div className="pp-price">
             <div className="pp-price-main">
               <b>{money(p.regular)}</b>
-              {p.discountPct && <span className="pp-off">وفّر {p.discountPct}% بالكارت</span>}
+              {p.discountPct && <span className="pp-off">{uiText("product.save_pct", { n: p.discountPct })}</span>}
             </div>
             {p.memberPrice && (
               <div className="pp-member">
-                <span>💳 بكارت ديلر هتدفع</span>
+                <span>{uiText("product.member_pays")}</span>
                 <b>{money(pay)}</b>
-                <small>توفير {money(saving)} — اكتب رقم الكارت في صفحة الطلب</small>
+                <small>{uiText("product.member_saving", { amount: money(saving) })}</small>
               </div>
             )}
           </div>
 
           <BuyBox line={line} purchasable={p.purchasable}>
             <ul className="pp-perks">
-              <li>🚚 الشحن بيتحدد حسب محافظتك في صفحة الطلب</li>
-              <li>💵 الدفع عند الاستلام</li>
-              {p.points.payable && <li>⭐ ينفع تدفع جزء منه بنقاط الولاء{p.points.max ? ` (حتى ${p.points.max} نقطة)` : ""}</li>}
-              {p.wallet && <li>👛 ينفع تدفع بالمحفظة</li>}
+              <li>{uiText("product.perk_shipping")}</li>
+              <li>{uiText("product.perk_cod")}</li>
+              {p.points.payable && <li>{uiText("product.perk_points")}{p.points.max ? uiText("product.perk_points_max", { n: p.points.max }) : ""}</li>}
+              {p.wallet && <li>{uiText("product.perk_wallet")}</li>}
             </ul>
           </BuyBox>
         </div>
@@ -106,7 +107,7 @@ export default async function ProductPage({ params }: Props) {
 
       {(aboutAr || aboutEn) && (
         <section className="pp-card pp-about">
-          <h2>عن المنتج</h2>
+          <h2>{uiText("product.about")}</h2>
           {aboutAr && <div className="pp-prose" dangerouslySetInnerHTML={{ __html: aboutAr }} />}
           {aboutEn && (
             <details className="pp-en-box">
@@ -118,16 +119,16 @@ export default async function ProductPage({ params }: Props) {
       )}
 
       <section className="pp-card">
-        <h2>تفاصيل المنتج</h2>
+        <h2>{uiText("product.details")}</h2>
         <dl className="pp-facts">
           {facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>
-        {keywords.length > 0 && <><h3>كلمات مرتبطة</h3><ul className="pp-kw">{keywords.map((k) => <li key={k}><a href={`/search?q=${encodeURIComponent(k)}`}>{k}</a></li>)}</ul></>}
+        {keywords.length > 0 && <><h3>{uiText("product.keywords")}</h3><ul className="pp-kw">{keywords.map((k) => <li key={k}><a href={`/search?q=${encodeURIComponent(k)}`}>{k}</a></li>)}</ul></>}
       </section>
 
       {related.length > 0 && (
         <section className="pp-related">
-          <h2>ممكن يعجبك كمان</h2>
+          <h2>{uiText("product.related")}</h2>
           <ProductGrid items={related} />
         </section>
       )}

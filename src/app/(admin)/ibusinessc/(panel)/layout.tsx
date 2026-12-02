@@ -43,7 +43,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <>
       {demoSecret && <div className="warnbar">⚠ SESSION_SECRET غير مضبوط بشكل آمن.</div>}
-      <Shell sidebar={sidebar} places={places(user).map((p) => ({ href: p.href, title: p.title, group: p.group }))} theme={theme}>{children}</Shell>
+      <Shell sidebar={sidebar} places={places(user).map((p) => ({ href: p.href, title: p.title, group: p.group }))} theme={theme} canReset={user.isSuper}>{children}</Shell>
     </>
   );
 }

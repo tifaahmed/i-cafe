@@ -2,6 +2,7 @@
 import { headers } from "next/headers";
 import { ib } from "@/lib/ibusiness";
 import { currentCustomer } from "@/lib/customer";
+import { uiText } from "@/lib/ui-text";
 
 type Item = { slug: string; quantity: number };
 const clean = (items: Item[]) => items.filter((i) => i && typeof i.slug === "string" && Number.isInteger(i.quantity) && i.quantity > 0 && i.quantity < 100).slice(0, 50).map((i) => ({ slug: i.slug.slice(0, 190), quantity: i.quantity }));
@@ -9,15 +10,15 @@ const clean = (items: Item[]) => items.filter((i) => i && typeof i.slug === "str
 /** Delivery and goods total as ibusiness computes them (nothing the browser sends decides a price). */
 export async function quote(items: Item[], governorate: string, card = "") {
   const r = await ib<{ data: { goods_total: number; delivery_total: number } }>("/orders/quote", { method: "POST", body: { items: clean(items), customer_governorate: governorate || null, membership_number: card.trim().slice(0, 64) || null } });
-  return r.ok ? { ok: true as const, goods: r.json.data.goods_total, delivery: r.json.data.delivery_total } : { ok: false as const, message: r.json.message ?? "تعذّر حساب الشحن." };
+  return r.ok ? { ok: true as const, goods: r.json.data.goods_total, delivery: r.json.data.delivery_total } : { ok: false as const, message: r.json.message ?? uiText("checkout.quote_failed") };
 }
 
 /** Asks ibusiness whether a Deilar card number is current (yes/no + expiry only). */
 export async function checkCard(number: string) {
   const n = number.trim().slice(0, 64);
-  if (n.length < 3) return { ok: false as const, message: "اكتب رقم الكارت." };
+  if (n.length < 3) return { ok: false as const, message: uiText("checkout.card_enter_number") };
   const r = await ib<{ data: { valid: boolean; expires_at: string | null } }>("/memberships/check", { method: "POST", body: { membership_number: n } });
-  if (!r.ok) return { ok: false as const, message: r.status === 429 ? "محاولات كتير، استنى دقيقة." : r.json.message ?? "تعذّر التحقق من الكارت." };
+  if (!r.ok) return { ok: false as const, message: r.status === 429 ? uiText("checkout.card_too_many") : r.json.message ?? uiText("checkout.card_check_failed") };
   return { ok: true as const, valid: r.json.data.valid, expires: r.json.data.expires_at };
 }
 
@@ -26,13 +27,13 @@ export type PlaceState = { ok: boolean; code?: string; message?: string; errors?
 export async function placeOrder(items: Item[], _prev: PlaceState, form: FormData): Promise<PlaceState> {
   const f = (k: string) => String(form.get(k) ?? "").trim();
   const errors: Record<string, string> = {};
-  if (f("name").length < 3) errors.name = "اكتب الاسم بالكامل.";
-  if (!/^(\+?20|0)?1[0125]\d{8}$/.test(f("phone").replace(/[\s-]/g, ""))) errors.phone = "اكتب رقم موبايل مصري صحيح.";
-  if (!f("governorate")) errors.governorate = "اختار المحافظة.";
-  if (f("address").length < 8) errors.address = "اكتب العنوان بالتفصيل.";
-  if (f("email") && !/^\S+@\S+\.\S+$/.test(f("email"))) errors.email = "الإيميل مش صحيح.";
+  if (f("name").length < 3) errors.name = uiText("checkout.err_name");
+  if (!/^(\+?20|0)?1[0125]\d{8}$/.test(f("phone").replace(/[\s-]/g, ""))) errors.phone = uiText("account.phone_invalid");
+  if (!f("governorate")) errors.governorate = uiText("checkout.err_governorate");
+  if (f("address").length < 8) errors.address = uiText("checkout.err_address");
+  if (f("email") && !/^\S+@\S+\.\S+$/.test(f("email"))) errors.email = uiText("checkout.err_email");
   const list = clean(items);
-  if (!list.length) return { ok: false, message: "السلة فاضية." };
+  if (!list.length) return { ok: false, message: uiText("cart.empty") };
   if (Object.keys(errors).length) return { ok: false, errors };
 
   const h = await headers();
@@ -50,5 +51,5 @@ export async function placeOrder(items: Item[], _prev: PlaceState, form: FormDat
   });
   if (r.ok && r.json.order?.order_code) return { ok: true, code: r.json.order.order_code };
   const first = r.json.errors ? Object.values(r.json.errors)[0]?.[0] : undefined;
-  return { ok: false, message: first ?? r.json.message ?? "تعذّر إرسال الطلب. جرّب تاني." };
+  return { ok: false, message: first ?? r.json.message ?? uiText("checkout.send_failed") };
 }

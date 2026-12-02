@@ -6,8 +6,9 @@ import Icon from "@/components/Icon";
 import { getProducts, getOffers } from "@/lib/catalog";
 import { money } from "@/data/products";
 import { getFaq, getGroup, getServices, getTiles } from "@/lib/content";
+import { uiText } from "@/lib/ui-text";
 
-const roastTable = [["light", "فاتح", "طابع أخف ورائحة واضحة.", "light-turkish-coffee-plain"], ["medium", "وسط", "توازن بين الرائحة والقوام.", "medium-turkish-coffee-plain"], ["dark", "غامق", "طابع محمص أعمق.", "dark-turkish-coffee-plain"]];
+const roastTable = [["light", "home.roast_light", "home.roast_light_desc", "light-turkish-coffee-plain"], ["medium", "home.roast_medium", "home.roast_medium_desc", "medium-turkish-coffee-plain"], ["dark", "home.roast_dark", "home.roast_dark_desc", "dark-turkish-coffee-plain"]];
 
 export default function Home() {
   const hero = getGroup("hero");
@@ -60,9 +61,9 @@ export default function Home() {
         </nav>
       </div></section>
 
-      {hasFinder && <Finder products={catalog} heading="محتار تبدأ بإيه؟" text="اختار درجة التحميص، وبعدها سادة أو محوج بالحبهان. هنوصلك للبن المناسب لاختيارك." />}
+      {hasFinder && <Finder products={catalog} heading={uiText("finder.title")} text={uiText("finder.text")} />}
 
-      {catalog.length > 0 && <ProductsPanel heading={sec.products_heading} text={`<p>${sec.products_text}</p>`} items={catalog} buttonLabel="تسوّق كل المنتجات" buttonHref="/collections/all" />}
+      {catalog.length > 0 && <ProductsPanel heading={sec.products_heading} text={`<p>${sec.products_text}</p>`} items={catalog} buttonLabel={uiText("home.shop_all")} buttonHref="/collections/all" />}
 
       {/* turkish banner */}
       <section className="ic-panel ic-turkish-banner" aria-labelledby="ic-turkish-title">
@@ -89,25 +90,25 @@ export default function Home() {
           <div className="ic-feature-layout__copy">
             <span className="ic-eyebrow"></span>
             <p className="ic-prose">{sec.features_text}</p>
-            <div className="ic-roast-table"><h3>درجات التحميص</h3><div className="ic-roast-table__grid">
+            <div className="ic-roast-table"><h3>{uiText("home.roast_levels")}</h3><div className="ic-roast-table__grid">
               {roastTable.map(([k, t, d, h]) => (
                 <a key={k} href={`/products/${h}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img className="ic-roast-photo" src={`/images/shop/icafe-roast-${k}.png`} alt="" loading="lazy" />
-                  <strong>{t}</strong><small>{d}</small>
+                  <strong>{uiText(t)}</strong><small>{uiText(d)}</small>
                 </a>
               ))}
             </div></div>
             <div className="ic-feature-blends">
-              <div><h3>سادة</h3><p>استمتع بطعم البن على مزاجك.</p></div>
-              <div><h3>محوج بالحبهان</h3><p>حبهان يضيف رائحة عطرية لفنجانك.</p></div>
+              <div><h3>{uiText("home.plain")}</h3><p>{uiText("home.plain_desc")}</p></div>
+              <div><h3>{uiText("home.spiced")}</h3><p>{uiText("home.spiced_desc")}</p></div>
             </div>
-            <a className="ic-text-link" href="/pages/coffee-guide">دليل اختيار القهوة</a>
+            <a className="ic-text-link" href="/pages/coffee-guide">{uiText("home.coffee_guide")}</a>
           </div>
           <div className="ic-feature-layout__media">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/shop/icafe-editorial-grind-2026.png" alt="طحن القهوة" loading="lazy" />
-            <div><span>الطحن</span><p>مطحون للكنكة</p></div>
+            <img src="/images/shop/icafe-editorial-grind-2026.png" alt={uiText("home.grind_alt")} loading="lazy" />
+            <div><span>{uiText("home.grind")}</span><p>{uiText("home.grind_for")}</p></div>
           </div>
         </div>
       </div></section>
@@ -115,12 +116,12 @@ export default function Home() {
       {/* quick pair */}
       {pair.length > 0 && <section className="ic-panel ic-quick-pair"><div className="ic-wrap ic-space"><div className="ic-quick-pair__layout">
         <header>
-          <h2>قعدة واحدة. وأكتر من مزاج.</h2>
-          <p className="ic-prose">جنب قهوتك، خلّي للبيت اختيار تاني: كاكاو للمشروبات ووصفات الحلو، أو قهوة سريعة للأوقات المستعجلة.</p>
-          <span className="ic-quick-pair__note">كل إضافة عبوة مستقلة بوزن وسعر واضحين. اختار الإضافة اللي تناسب يومك.</span>
+          <h2>{uiText("home.pair_title")}</h2>
+          <p className="ic-prose">{uiText("home.pair_text")}</p>
+          <span className="ic-quick-pair__note">{uiText("home.pair_note")}</span>
         </header>
         <div className="ic-quick-pair__cards">
-          {pair.map((p) => <QuickCross key={p.handle} item={p} use="اختيار يكمّل قهوتك" />)}
+          {pair.map((p) => <QuickCross key={p.handle} item={p} use={uiText("home.pair_use")} />)}
         </div>
       </div></div></section>}
 
@@ -130,7 +131,7 @@ export default function Home() {
           <div className="ic-brewing__copy">
             <h2>{brew.heading}</h2>
             <p className="ic-prose">{brew.text}</p>
-            <nav className="ic-story-links" aria-label="اكتشف القهوة">
+            <nav className="ic-story-links" aria-label={uiText("home.discover_coffee")}>
               <a href={brew.link1_href}><span><strong>{brew.link1_title}</strong><small>{brew.link1_text}</small></span></a>
               <a href={brew.link2_href}><span><strong>{brew.link2_title}</strong><small>{brew.link2_text}</small></span></a>
             </nav>
@@ -173,7 +174,7 @@ export default function Home() {
 
       {/* services */}
       <section className="ic-panel ic-editorial ic-editorial--services"><div className="ic-wrap ic-space">
-        <nav className="ic-service-links" aria-label="خدمات iCafe">
+        <nav className="ic-service-links" aria-label={uiText("home.services_label")}>
           {services.map((x) => (
             <a key={x.id} href={x.href}><Icon name={x.icon} /><span><strong>{x.title}</strong><small>{x.text}</small></span></a>
           ))}

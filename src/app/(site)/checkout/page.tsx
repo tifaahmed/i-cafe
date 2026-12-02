@@ -1,7 +1,8 @@
 import CheckoutForm from "./CheckoutForm";
 import { currentCustomer } from "@/lib/customer";
+import { uiText } from "@/lib/ui-text";
 
-export const metadata = { title: "إتمام الطلب | iCafe" };
+export const generateMetadata = async () => ({ title: uiText("checkout.page_title") });
 
 // Governorates for the address picker: ibusiness publishes the list; it changes rarely, so keep it a day.
 async function governorates(): Promise<string[]> {
@@ -16,7 +17,7 @@ async function governorates(): Promise<string[]> {
 export default async function Checkout() {
   return (
     <div className="ic-wrap" style={{ paddingTop: 120, paddingBottom: 60 }}>
-      <h1>إتمام الطلب</h1>
+      <h1>{uiText("checkout.heading")}</h1>
       <CheckoutForm governorates={await governorates()} customer={await currentCustomer().then((c) => (c && !c.mustSetPassword ? { name: c.name, phone: c.phone } : null))} />
     </div>
   );

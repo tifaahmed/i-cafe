@@ -10,6 +10,7 @@ for (const r of roots) for (const f of walk(r)) {
   if (skip(f)) continue;
   fs.readFileSync(f, "utf8").split("\n").forEach((line, i) => {
     const code = line.replace(/\/\/.*$/, "");
+    if (/٠-٩|٠١٢٣٤٥٦٧٨٩/.test(code)) return;
     const m = code.match(/[؀-ۿ][؀-ۿ\s\d.,،؟!:()«»\-–—]*/g);
     if (m) out.push({ file: f, line: i + 1, text: m.map((x) => x.trim()).filter((x) => x.length > 1).join(" | ") });
   });
