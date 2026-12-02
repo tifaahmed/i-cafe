@@ -17,6 +17,7 @@ export type ListQuery = {
   q?: string;                              // text search over the entity's searchable columns
   filters?: Record<string, string>;        // column -> exact value (select/bool) or text (contains)
   trashed?: boolean;
+  range?: { from?: string; to?: string };  // created_at between two UTC instants (a Cairo day range, already converted)
 };
 const likeEsc = (t: string) => t.replace(/[\\%_]/g, (c) => "\\" + c);
 /** Server-side list: whitelisted columns only, parameterised, LIKE with ESCAPE (typed % and _ are literal). */
@@ -35,6 +36,8 @@ export function listPage(e: Entity, qy: ListQuery = {}): { rows: Row[]; total: n
     if (f && !f.secret && (f.type === "text" || f.type === "textarea" || f.type === "url" || f.type === "slug" || f.type === "markdown")) { where.push(`${col(c)} LIKE ? ESCAPE '\\'`); args.push(`%${likeEsc(v)}%`); }
     else { where.push(`${col(c)} = ?`); args.push(v); }
   }
+  if (qy.range?.from) { where.push("created_at >= ?"); args.push(qy.range.from); }
+  if (qy.range?.to) { where.push("created_at < ?"); args.push(qy.range.to); }
   const sort = qy.sort && colsOk.has(qy.sort) ? col(qy.sort) : "sort";
   const dir = qy.dir === "desc" ? "DESC" : "ASC";
   const total = (db().prepare(`SELECT COUNT(*) c FROM ${e.table} WHERE ${where.join(" AND ")}`).get(...args) as { c: number }).c;
@@ -168,3 +171,47 @@ export function saveGroup(key: string, values: Record<string, string>, userId: n
 }
 
 export const trashCounts = () => entities.map((e) => ({ e, n: (db().prepare(`SELECT COUNT(*) c FROM ${e.table} WHERE deleted_at IS NOT NULL`).get() as { c: number }).c })).filter((x) => x.n > 0);
+
+/** Counts for the tiles above a table: everything / shown / hidden / in the trash. */
+export function countsOf(e: Entity) {
+  const c = (w: string) => (db().prepare(`SELECT COUNT(*) c FROM ${e.table} WHERE ${w}`).get() as { c: number }).c;
+  return { all: c("deleted_at IS NULL"), published: c("deleted_at IS NULL AND published = 1"), hidden: c("deleted_at IS NULL AND published = 0"), trash: c("deleted_at IS NOT NULL") };
+}
+/** Values for the search suggestions of one column: similar to what was typed, with how many rows hold them. */
+export function suggest(e: Entity, field: string, q: string, limit = 8): { value: string; n: number; image?: string }[] {
+  const f = e.fields.find((x) => x.name === field && !x.secret);
+  if (!f || f.type === "image" || f.type === "parent") return [];
+  const imageCol = e.fields.find((x) => x.type === "image")?.name;
+  const sel = `${col(field)} AS value, COUNT(*) AS n${imageCol ? `, MAX(${col(imageCol)}) AS image` : ""}`;
+  const base = `FROM ${e.table} WHERE deleted_at IS NULL AND ${col(field)} IS NOT NULL AND ${col(field)} <> ''`;
+  if (!q.trim()) return db().prepare(`SELECT ${sel} ${base} GROUP BY ${col(field)} ORDER BY RANDOM() LIMIT ?`).all(limit) as { value: string; n: number; image?: string }[];
+  return db().prepare(`SELECT ${sel} ${base} AND ${col(field)} LIKE ? ESCAPE '\\' GROUP BY ${col(field)} ORDER BY n DESC, value LIMIT ?`).all(`%${likeEsc(q.trim())}%`, limit) as { value: string; n: number; image?: string }[];
+}
+/** What points at a row (shown in the delete confirmation): child rows and places that use it. */
+export function usagesOf(e: Entity, row: Row): { label: string; n: number }[] {
+  const out: { label: string; n: number }[] = [];
+  for (const c of e.children ?? []) {
+    const ce = entities.find((x) => x.key === c.entity)!;
+    const n = (db().prepare(`SELECT COUNT(*) c FROM ${ce.table} WHERE ${col(c.fk)} = ? AND deleted_at IS NULL`).get(row.id) as { c: number }).c;
+    if (n) out.push({ label: ce.plural, n });
+  }
+  if (e.key === "pages") {
+    const n = (db().prepare("SELECT COUNT(*) c FROM nav_links WHERE deleted_at IS NULL AND (href = ? OR href = ?)").get(`/pages/${row.slug}`, `/policies/${row.slug}`) as { c: number }).c;
+    if (n) out.push({ label: "روابط قوائم بتشاور على الصفحة", n });
+    const r = (db().prepare("SELECT COUNT(*) c FROM redirects WHERE deleted_at IS NULL AND (to_path = ? OR to_path = ?)").get(`/pages/${row.slug}`, `/policies/${row.slug}`) as { c: number }).c;
+    if (r) out.push({ label: "تحويلات بتودّي للصفحة", n: r });
+  }
+  return out;
+}
+/** Permanent delete: only for a row already in the trash, with its trashed children. Needs `<table>.delete`, and is audited. */
+export function deleteForever(e: Entity, id: number, userId: number): { ok: boolean; error?: string } {
+  const row = getRow(e, id);
+  if (!row) return { ok: false, error: "السجل غير موجود." };
+  if (!row.deleted_at) return { ok: false, error: "الحذف النهائي من السلة بس." };
+  db().transaction(() => {
+    for (const c of e.children ?? []) { const ce = entities.find((x) => x.key === c.entity)!; db().prepare(`DELETE FROM ${ce.table} WHERE ${col(c.fk)} = ? AND deleted_at IS NOT NULL`).run(id); } // @destructive-approved: trashed children go with their trashed parent (audited)
+    db().prepare(`DELETE FROM ${e.table} WHERE id = ? AND deleted_at IS NOT NULL`).run(id); // @destructive-approved: permanent delete of a row already in the trash, by `<table>.delete` (audited)
+  })();
+  audit(userId, "delete", e.table, id, { before: row });
+  return { ok: true };
+}
