@@ -29,7 +29,7 @@ async function download(url: string | null | undefined): Promise<string | null> 
   if (!url || !/^https?:\/\//.test(url)) return null;
   const ext = (new URL(url).pathname.match(/\.(png|jpe?g|webp|avif|gif|svg)$/i)?.[1] || "jpg").toLowerCase();
   const name = crypto.createHash("sha1").update(url).digest("hex").slice(0, 20) + "." + ext;
-  const file = path.join(mediaDir(), name);
+  const file = path.join(/*turbopackIgnore: true*/ mediaDir(), name);
   if (fs.existsSync(file)) return name;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(20000) });

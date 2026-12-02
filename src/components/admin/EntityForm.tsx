@@ -1,0 +1,42 @@
+"use client";
+import { useActionState } from "react";
+import type { Field } from "@/lib/entities";
+
+type State = { error?: string } | undefined;
+export default function EntityForm({ action, fields, values, parents, published, sort, backHref }: {
+  action: (prev: State, form: FormData) => Promise<State>;
+  fields: Field[]; values: Record<string, string | number | null>;
+  parents?: { id: number; label: string }[]; published: boolean; sort?: number | null; backHref: string;
+}) {
+  const [state, act, pending] = useActionState(action, undefined);
+  return (
+    <form action={act} encType="multipart/form-data">
+      {state?.error && <div className="msg err" role="alert">{state.error}</div>}
+      {fields.map((f) => {
+        const v = values[f.name] ?? "";
+        return (
+          <div key={f.name}>
+            <label htmlFor={f.name}>{f.label}{f.required ? " *" : ""}</label>
+            {f.type === "textarea" ? <textarea id={f.name} name={f.name} defaultValue={String(v)} />
+              : f.type === "select" ? <select id={f.name} name={f.name} defaultValue={String(v)}>{f.options?.map(([val, lab]) => <option key={val} value={val}>{lab}</option>)}</select>
+              : f.type === "parent" ? <select id={f.name} name={f.name} defaultValue={String(v)}><option value="">— رابط رئيسي —</option>{parents?.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
+              : f.type === "image" ? (<>
+                  {v ? <p><img className="thumb" src={String(v)} alt="" style={{ width: 120, height: 80 }} /></p> : null}
+                  <input id={f.name} name={f.name} type="text" defaultValue={String(v)} dir="ltr" placeholder="/images/… أو ارفع صورة" />
+                  <input name={`${f.name}__file`} type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" style={{ marginTop: 6 }} />
+                </>)
+              : <input id={f.name} name={f.name} type={f.type === "url" ? "text" : f.type} defaultValue={String(v)} dir={f.type === "url" ? "ltr" : undefined} required={f.required} />}
+            {f.hint && <div className="hint">{f.hint}</div>}
+          </div>
+        );
+      })}
+      <label htmlFor="sort">الترتيب (الأصغر يظهر أولًا)</label>
+      <input id="sort" name="sort" type="number" defaultValue={sort ?? ""} style={{ maxWidth: 160 }} />
+      <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 14 }}><input type="checkbox" name="published" defaultChecked={published} /> ظاهر في الموقع</label>
+      <div className="row" style={{ marginTop: 18 }}>
+        <button className="btn" disabled={pending}>{pending ? "جارٍ الحفظ…" : "حفظ"}</button>
+        <a className="btn ghost" href={backHref}>رجوع</a>
+      </div>
+    </form>
+  );
+}
