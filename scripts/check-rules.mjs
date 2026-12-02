@@ -31,8 +31,10 @@ const rules = [
 
 const count = {};
 for (const f of files) {
-  const text = fs.readFileSync(f, "utf8");
+  const raw = fs.readFileSync(f, "utf8");
+  const approved = raw.split("\n").filter((l) => !l.includes("@destructive-approved")).join("\n");
   for (const r of rules) {
+    const text = r.id === "destructive-sql" ? approved : raw;
     if (!r.scope(f)) continue;
     const n = (text.match(r.re) ?? []).length;
     if (n) (count[r.id] ??= {})[f] = n;

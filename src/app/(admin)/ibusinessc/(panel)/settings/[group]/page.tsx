@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { requirePerm } from "@/lib/auth";
 import { groupsDef } from "@/lib/entities";
 import { getGroup } from "@/lib/content";
 import GroupForm from "@/components/admin/GroupForm";
@@ -8,6 +9,7 @@ export default async function GroupPage({ params }: { params: Promise<{ group: s
   const { group } = await params;
   const g = groupsDef.find((x) => x.key === group);
   if (!g) notFound();
+  await requirePerm("texts.edit");
   const values = getGroup(g.key) as Record<string, string>;
   return (
     <>

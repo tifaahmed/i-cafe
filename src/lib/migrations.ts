@@ -143,4 +143,32 @@ export const migrations: { id: string; sql: string }[] = [
       ALTER TABLE redirects ADD COLUMN updated_by INTEGER;
     `,
   },
+  {
+    id: "006_roles_username",
+    // roles + permissions + login by username. Additive: the old admin_users.role column stays (read for the migration below).
+    sql: `
+      ALTER TABLE admin_users ADD COLUMN username TEXT;
+      ALTER TABLE admin_users ADD COLUMN last_login_at TEXT;
+      ALTER TABLE admin_users ADD COLUMN created_by INTEGER;
+      UPDATE admin_users SET username = lower(substr(email, 1, instr(email, '@') - 1)) WHERE username IS NULL;
+      CREATE UNIQUE INDEX admin_users_username ON admin_users(username);
+      CREATE TABLE roles (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        is_system INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE TABLE role_permissions (
+        role_id INTEGER NOT NULL REFERENCES roles(id),
+        perm TEXT NOT NULL,
+        PRIMARY KEY (role_id, perm)
+      );
+      CREATE TABLE user_roles (
+        user_id INTEGER NOT NULL REFERENCES admin_users(id),
+        role_id INTEGER NOT NULL REFERENCES roles(id),
+        PRIMARY KEY (user_id, role_id)
+      );
+    `,
+  },
 ];

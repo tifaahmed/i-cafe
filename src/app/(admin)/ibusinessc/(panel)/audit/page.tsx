@@ -1,7 +1,9 @@
 import { db } from "@/lib/db";
+import { requirePerm } from "@/lib/auth";
 
-export default function Audit() {
-  const rows = db().prepare("SELECT a.*, u.email FROM audit_log a LEFT JOIN admin_users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT 200").all() as { id: number; email: string | null; action: string; entity: string; entity_id: string | null; at: string }[];
+export default async function Audit() {
+  await requirePerm("audit.view");
+  const rows = db().prepare("SELECT a.*, COALESCE(u.username, u.email) AS email FROM audit_log a LEFT JOIN admin_users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT 200").all() as { id: number; email: string | null; action: string; entity: string; entity_id: string | null; at: string }[];
   return (
     <>
       <h1>سجل المراجعة</h1>

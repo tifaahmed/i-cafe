@@ -1,11 +1,15 @@
 import { db } from "@/lib/db";
 import { getOffers, getProducts } from "@/lib/catalog";
 import { runSync } from "../../actions";
+import { requirePerm } from "@/lib/auth";
+import { holds } from "@/lib/permissions";
 import MediaImage from "@/components/admin/MediaImage";
 
 const dt = (s?: string | null) => (s ? s.slice(0, 16).replace("T", " ") : "—");
 
-export default function Store() {
+export default async function Store() {
+  const user = await requirePerm("ibusiness.view");
+  const canSync = holds(user, "ibusiness.sync");
   const products = getProducts();
   const offers = getOffers();
   const removed = (db().prepare("SELECT (SELECT COUNT(*) FROM ext_products WHERE removed_at IS NOT NULL) p, (SELECT COUNT(*) FROM ext_offers WHERE removed_at IS NOT NULL) o").get()) as { p: number; o: number };
@@ -17,7 +21,7 @@ export default function Store() {
       <h1>المنتجات والعروض (من ibusiness)</h1>
       <p className="sub">دي نسخة محفوظة عندنا. الموقع بيقرأ منها بس، ومبيكلمش ibusiness عند كل زيارة. اللي بيظهر هنا هو بس اللي اتعلّم «يظهر في iCafe» هناك.</p>
       {!configured && <div className="msg err">ICAFE_API_URL / ICAFE_API_KEY غير مضبوطين.</div>}
-      <div className="card">
+      {canSync && <div className="card">
         <h2>تحديث الآن</h2>
         <p className="hint">التحديث بيحصل تلقائي: مرة كل يوم، وفورًا لما تعدّل/تضيف/تمسح منتج أو عرض أو طلب في ibusiness، أو من الأزرار دي.</p>
         <div className="row">
@@ -26,7 +30,7 @@ export default function Store() {
           <form action={runSync.bind(null, "categories")}><button className="btn ghost">الأقسام فقط</button></form>
           <form action={runSync.bind(null, "offers")}><button className="btn ghost">العروض فقط</button></form>
         </div>
-      </div>
+      </div>}
       <div className="card"><h2>المنتجات الظاهرة ({products.length}){removed.p ? <span className="pill warn" style={{ marginInlineStart: 8 }}>{removed.p} اتشال من الموقع</span> : null}</h2>
         <table><tbody>{products.map((p) => (
           <tr key={p.id}><td><MediaImage src={p.image} /></td><td>{p.title}</td><td>{p.productType}</td><td dir="ltr">LE {p.variants[0].price.toFixed(2)}</td><td><span className={`pill ${p.variants[0].available ? "ok" : "warn"}`}>{p.variants[0].available ? "متاح للشراء" : "غير متاح"}</span></td></tr>

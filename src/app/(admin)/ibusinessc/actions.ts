@@ -2,23 +2,25 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit, db } from "@/lib/db";
-import { bootstrapAdmin, endSession, noteFailure, requireUser, startSession, tooManyAttempts, verifyPassword } from "@/lib/auth";
+import { bootstrapAdmin, endSession, noteFailure, requirePerm, startSession, tooManyAttempts, verifyPassword } from "@/lib/auth";
 import { move, restoreRow, saveGroup, saveRow, setPublished, trashRow } from "@/lib/crud";
 import { entity } from "@/lib/entities";
 import { syncExternal } from "@/lib/sync";
+import { touchLogin } from "@/lib/users";
 
 const publish = () => revalidatePath("/", "layout"); // the public site regenerates on its next visit
 
 export async function login(_prev: { error?: string } | undefined, form: FormData) {
   bootstrapAdmin();
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const who = String(form.get("username") ?? "").trim().toLowerCase(); // login is by username; an email still works for older accounts
   const pw = String(form.get("password") ?? "");
-  if (tooManyAttempts(email)) return { error: "محاولات كتير. استنى دقيقة وجرّب تاني." };
-  const u = db().prepare("SELECT id, password_hash FROM admin_users WHERE email = ? AND disabled_at IS NULL").get(email) as { id: number; password_hash: string } | undefined;
+  if (tooManyAttempts(who)) return { error: "محاولات كتير. استنى دقيقة وجرّب تاني." };
+  const u = db().prepare("SELECT id, password_hash FROM admin_users WHERE (username = ? OR email = ?) AND disabled_at IS NULL").get(who, who) as { id: number; password_hash: string } | undefined;
   if (!u || !verifyPassword(pw, u.password_hash)) {
-    noteFailure(email);
-    return { error: "البريد أو كلمة المرور غير صحيحة." };
+    noteFailure(who);
+    return { error: "اسم المستخدم أو كلمة المرور غير صحيحة." };
   }
+  touchLogin(u.id);
   await startSession(u.id);
   audit(u.id, "login", "admin_users", u.id);
   redirect("/ibusinessc");
@@ -29,48 +31,48 @@ export async function logout() {
 }
 
 export async function saveEntity(key: string, id: number | null, _prev: { error?: string } | undefined, form: FormData) {
-  const user = await requireUser();
   const e = entity(key);
   if (!e) return { error: "نوع غير معروف." };
+  const user = await requirePerm(`${e.perm}.${id ? "edit" : "create"}`);
   const r = await saveRow(e, id, form, user.id);
   if (!r.ok) return { error: r.error };
   publish();
   redirect(`/ibusinessc/e/${key}?saved=1`);
 }
 export async function trashEntity(key: string, id: number) {
-  const user = await requireUser();
   const e = entity(key);
   if (!e) return;
+  const user = await requirePerm(`${e.perm}.trash`);
   trashRow(e, id, user.id);
   publish();
   revalidatePath(`/ibusinessc/e/${key}`);
 }
 export async function restoreEntity(key: string, id: number) {
-  const user = await requireUser();
   const e = entity(key);
   if (!e) return;
+  const user = await requirePerm(`${e.perm}.restore`);
   restoreRow(e, id, user.id);
   publish();
   revalidatePath("/ibusinessc/trash");
 }
 export async function togglePublished(key: string, id: number, on: boolean) {
-  const user = await requireUser();
   const e = entity(key);
   if (!e) return;
+  const user = await requirePerm(`${e.perm}.hide`);
   setPublished(e, id, on, user.id);
   publish();
   revalidatePath(`/ibusinessc/e/${key}`);
 }
 export async function moveEntity(key: string, id: number, dir: -1 | 1) {
-  const user = await requireUser();
   const e = entity(key);
   if (!e) return;
+  const user = await requirePerm(`${e.perm}.edit`);
   move(e, id, dir, user.id);
   publish();
   revalidatePath(`/ibusinessc/e/${key}`);
 }
 export async function saveGroupAction(key: string, _prev: { error?: string; ok?: boolean } | undefined, form: FormData) {
-  const user = await requireUser();
+  const user = await requirePerm("texts.edit");
   const values: Record<string, string> = {};
   const { groupsDef } = await import("@/lib/entities");
   const g = groupsDef.find((x) => x.key === key);
@@ -91,7 +93,7 @@ export async function saveGroupAction(key: string, _prev: { error?: string; ok?:
   return { ok: true };
 }
 export async function runSync(kind: "products" | "offers" | "categories" | "otp" | "all") {
-  const user = await requireUser();
+  const user = await requirePerm(kind === "otp" ? "otp.sync" : "ibusiness.sync");
   await syncExternal(kind, "button");
   audit(user.id, "sync", "external", kind);
   publish();

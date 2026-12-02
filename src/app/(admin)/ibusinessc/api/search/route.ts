@@ -1,4 +1,5 @@
 import { currentUser } from "@/lib/auth";
+import { holds } from "@/lib/permissions";
 import { KINDS, searchDatabase, searchPages, summarize, type Kind } from "@/lib/search";
 
 // Read-only, authenticated, rate limited, never cached. A failure answers with an error, never an empty "no results".
@@ -18,7 +19,7 @@ export async function GET(req: Request) {
   const where = url.searchParams.get("where") === "pages" ? "pages" : url.searchParams.get("where") === "db" ? "db" : "both";
   const kinds = (url.searchParams.get("kinds") ?? "").split(",").filter((k): k is Kind => (KINDS as string[]).includes(k));
   try {
-    const db = where !== "pages" ? searchDatabase(q, kinds) : null;
+    const db = where !== "pages" ? searchDatabase(q, kinds, (perm) => holds(user, perm)) : null;
     const origin = `http://127.0.0.1:${process.env.PORT || url.port || 3000}`;
     const pages = where !== "db" ? await searchPages(q, kinds, origin) : null;
     return Response.json({

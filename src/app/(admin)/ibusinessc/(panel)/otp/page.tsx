@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requirePerm } from "@/lib/auth";
 import { getOtpPolicy } from "@/lib/sync";
 import { runSync } from "../../actions";
 
@@ -6,8 +6,7 @@ export const dynamic = "force-dynamic";
 const dt = (s?: string | null) => (s ? s.slice(0, 16).replace("T", " ") : "—");
 
 export default async function Otp() {
-  const user = await requireUser();
-  if (user.role !== "super") return <><h1>إعدادات الـ OTP</h1><div className="msg err">الصفحة دي للأدمن الأعلى بس.</div></>;
+  const user = await requirePerm("otp.view");
   const p = getOtpPolicy();
   const adminUrl = (process.env.ICAFE_API_URL ?? "").replace(/\/api\/v1\/partner$/, "") + "/admin/setting";
   const masterExpired = !!p?.master.enabled && !p.master.active;

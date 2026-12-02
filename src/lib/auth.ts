@@ -2,8 +2,13 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, now } from "./db";
+import { hashPassword, verifyPassword } from "./auth-hash";
+import { holds, type Holder } from "./permissions";
+import { ensureRoles, loadHolder } from "./users";
 
-export type AdminUser = { id: number; email: string; name: string; role: "super" | "editor" };
+export { hashPassword, verifyPassword };
+
+export type AdminUser = { id: number; username: string; email: string; name: string; isSuper: boolean; perms: ReadonlySet<string>; roles: string[] };
 const COOKIE = "ic_admin";
 const DAYS = 7;
 
@@ -14,26 +19,16 @@ const secret = () => {
 };
 const sign = (v: string) => crypto.createHmac("sha256", secret()).update(v).digest("base64url");
 
-export function hashPassword(pw: string) {
-  const salt = crypto.randomBytes(16);
-  const h = crypto.scryptSync(pw, salt, 64);
-  return `scrypt$${salt.toString("hex")}$${h.toString("hex")}`;
-}
-export function verifyPassword(pw: string, stored: string) {
-  const [alg, salt, hash] = stored.split("$");
-  if (alg !== "scrypt" || !salt || !hash) return false;
-  const h = crypto.scryptSync(pw, Buffer.from(salt, "hex"), 64);
-  const b = Buffer.from(hash, "hex");
-  return h.length === b.length && crypto.timingSafeEqual(h, b);
-}
-
 /** First admin: created once from ADMIN_EMAIL/ADMIN_PASSWORD, only while the users table is empty. */
 export function bootstrapAdmin() {
+  ensureRoles();
   const n = (db().prepare("SELECT COUNT(*) c FROM admin_users").get() as { c: number }).c;
   const email = process.env.ADMIN_EMAIL;
   const pw = process.env.ADMIN_PASSWORD;
   if (n === 0 && email && pw) {
-    db().prepare("INSERT INTO admin_users (email, name, password_hash, role, created_at) VALUES (?,?,?,?,?)").run(email.toLowerCase(), "Admin", hashPassword(pw), "super", now());
+    const username = email.toLowerCase().split("@")[0];
+    db().prepare("INSERT INTO admin_users (email, name, password_hash, role, created_at, username) VALUES (?,?,?,?,?,?)").run(email.toLowerCase(), "Admin", hashPassword(pw), "super", now(), username);
+    ensureRoles(true);
   }
 }
 
@@ -66,8 +61,10 @@ export async function currentUser(): Promise<AdminUser | null> {
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b) || Date.now() > Number(exp)) return null;
-  const u = db().prepare("SELECT id, email, name, role FROM admin_users WHERE id = ? AND disabled_at IS NULL").get(Number(id)) as AdminUser | undefined;
-  return u ?? null;
+  const u = db().prepare("SELECT id, username, email, name FROM admin_users WHERE id = ? AND disabled_at IS NULL").get(Number(id)) as { id: number; username: string; email: string; name: string } | undefined;
+  if (!u) return null;
+  ensureRoles();
+  return { ...u, ...loadHolder(u.id) };
 }
 
 export async function requireUser(): Promise<AdminUser> {
@@ -77,6 +74,13 @@ export async function requireUser(): Promise<AdminUser> {
 }
 export async function requireSuper(): Promise<AdminUser> {
   const u = await requireUser();
-  if (u.role !== "super") redirect("/ibusinessc");
+  if (!u.isSuper) redirect("/ibusinessc");
   return u;
 }
+/** The server-side gate for every action and page: signed in AND holding the permission. */
+export async function requirePerm(perm: string): Promise<AdminUser> {
+  const u = await requireUser();
+  if (!holds(u, perm)) redirect("/ibusinessc?denied=" + encodeURIComponent(perm));
+  return u;
+}
+export const can = (u: Holder, perm: string) => holds(u, perm);

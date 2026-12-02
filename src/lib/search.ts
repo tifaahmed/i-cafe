@@ -49,7 +49,7 @@ const SECRET = /(password|token|hash|secret|key|iban)/i;
 const MAX_RECORDS = 6;
 const strip = (h: string) => h.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
-export function searchDatabase(q: string, kinds: Kind[]): { tables: TableHit[]; summary: Summary } {
+export function searchDatabase(q: string, kinds: Kind[], allow: (perm: string) => boolean = () => true): { tables: TableHit[]; summary: Summary } {
   const all: Match[] = [];
   const tables: TableHit[] = [];
   const scan = (label: string, table: string, rows: { id: number | string; title: string; trashed: boolean; deletedAt?: string; editUrl: string; openUrl?: string; values: { field: string; lang?: string; text: string }[] }[]) => {
@@ -75,6 +75,7 @@ export function searchDatabase(q: string, kinds: Kind[]): { tables: TableHit[]; 
   };
 
   for (const e of entities) {
+    if (!allow(`${e.perm}.view`)) continue;
     const rows = db().prepare(`SELECT * FROM ${e.table}`).all() as Record<string, string | number | null>[];
     const labelOf = (n: string) => e.fields.find((f) => f.name === n)?.label ?? n;
     scan(e.plural, e.table, rows.map((r) => ({
@@ -88,9 +89,9 @@ export function searchDatabase(q: string, kinds: Kind[]): { tables: TableHit[]; 
     const vals = getGroup(g.key) as Record<string, string>; // defaults overlaid with what was saved
     return { id: g.key, title: g.label, trashed: false, editUrl: `/ibusinessc/settings/${g.key}`, values: g.fields.filter((f) => f.type !== "image" && f.type !== "url").map((f) => ({ field: f.label, text: String(vals[f.name] ?? "") })) };
   });
-  scan("نصوص وصور الموقع", "settings", setRows);
+  if (allow("texts.edit")) scan("نصوص وصور الموقع", "settings", setRows);
   // products & offers copied from ibusiness (both languages); a removed one counts as "trashed"
-  for (const [table, label, titleKey, fieldsList] of [["ext_products", "المنتجات (ibusiness)", "name", ["name", "short_subject", "description"]], ["ext_offers", "العروض (ibusiness)", "title", ["title", "short_description", "full_description"]], ["ext_categories", "أقسام المنتجات (ibusiness)", "name", ["name"]]] as const) {
+  if (allow("ibusiness.view")) for (const [table, label, titleKey, fieldsList] of [["ext_products", "المنتجات (ibusiness)", "name", ["name", "short_subject", "description"]], ["ext_offers", "العروض (ibusiness)", "title", ["title", "short_description", "full_description"]], ["ext_categories", "أقسام المنتجات (ibusiness)", "name", ["name"]]] as const) {
     const rows = db().prepare(`SELECT data, removed_at FROM ${table}`).all() as { data: string; removed_at: string | null }[];
     scan(label, table, rows.map((r) => {
       const d = JSON.parse(r.data);

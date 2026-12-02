@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { requirePerm } from "@/lib/auth";
 import { entity } from "@/lib/entities";
 import { getRow, listRows } from "@/lib/crud";
 import EntityForm from "@/components/admin/EntityForm";
@@ -9,6 +10,7 @@ export default async function EntityEdit({ params, searchParams }: { params: Pro
   const e = entity(key);
   if (!e) notFound();
   const isNew = id === "new";
+  await requirePerm(`${e.perm}.${isNew ? "create" : "edit"}`);
   const row = isNew ? undefined : getRow(e, Number(id));
   if (!isNew && !row) notFound();
   const parents = e.key === "nav" ? listRows(e).filter((r) => !r.parent_id && r.id !== row?.id).map((r) => ({ id: Number(r.id), label: String(r.label) })) : undefined;
