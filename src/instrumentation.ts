@@ -16,3 +16,11 @@ export async function register() {
   const t = setInterval(tick, 30 * 60 * 1000);
   t.unref?.();
 }
+
+/** Every server error (render, route handler, server action) is recorded once, with a count. */
+export async function onRequestError(err: unknown, request: { path: string; method: string }, context: { routeType: string }) {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { recordProblem } = await import("./lib/errors");
+  const e = err instanceof Error ? err : new Error(String(err));
+  recordProblem(context.routeType === "action" ? "action" : "server", `${request.method} ${request.path}: ${e.message}`, e.stack, request.path);
+}

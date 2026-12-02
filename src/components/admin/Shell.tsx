@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import ClientLogger from "./ClientLogger";
 
 type Crumb = { href: string; title: string; group: string };
 
@@ -20,6 +21,7 @@ export default function Shell({ sidebar, places, theme, children }: { sidebar: R
   };
   return (
     <div className={`shell${collapsed ? " collapsed" : ""}${open ? " open" : ""}`}>
+      <ClientLogger />
       {sidebar}
       <div className="frame">
         <header className="topbar">

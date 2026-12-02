@@ -7,6 +7,7 @@ import Shell from "@/components/admin/Shell";
 import { places } from "@/lib/admin-nav";
 import { cookies } from "next/headers";
 import { holds } from "@/lib/permissions";
+import { openProblemCount } from "@/lib/errors";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -30,6 +31,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           {holds(user, "roles.view") && <SideLink href="/ibusinessc/roles">الأدوار والصلاحيات</SideLink>}
           {holds(user, "trash.view") && <SideLink href="/ibusinessc/trash" badge={trash}>سلة المحذوفات</SideLink>}
           {holds(user, "audit.view") && <SideLink href="/ibusinessc/audit">سجل المراجعة</SideLink>}
+          {holds(user, "errors.view") && <SideLink href="/ibusinessc/errors" badge={openProblemCount()}>سجل الأخطاء</SideLink>}
           <SideLink href="/ibusinessc/me">حسابي</SideLink>
           <div className="who">{user.name} · {user.username}</div>
           <form action={logout}><button className="btn ghost sm onnavy">تسجيل الخروج</button></form>

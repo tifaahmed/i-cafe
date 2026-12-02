@@ -1,6 +1,7 @@
 import { requirePerm } from "@/lib/auth";
 import { holds } from "@/lib/permissions";
 import { listRoles } from "@/lib/users";
+import ConfirmForm from "@/components/admin/ConfirmForm";
 import { deleteRoleAction } from "../../users-actions";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export default async function Roles({ searchParams }: { searchParams: Promise<{ 
                 <td>{r.name}</td><td>{r.slug === "super-admin" ? "كلها" : r.perms.length}</td><td><span className="pill">{r.is_system ? "أساسي" : "مخصص"}</span></td>
                 <td><div className="row">
                   <a className="btn ghost sm" href={`/ibusinessc/roles/${r.id}`}>{holds(me, "roles.edit") && r.slug !== "super-admin" ? "تعديل" : "عرض"}</a>
-                  {holds(me, "roles.delete") && !r.is_system && <form action={deleteRoleAction.bind(null, r.id)}><button className="btn danger sm">حذف</button></form>}
+                  {holds(me, "roles.delete") && !r.is_system && <ConfirmForm action={deleteRoleAction.bind(null, r.id)} label="حذف" message={`هيتمسح الدور «${r.name}» نهائيًا (مفيش مستخدمين عليه).`} />}
                 </div></td>
               </tr>
             ))}

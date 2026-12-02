@@ -171,4 +171,35 @@ export const migrations: { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    id: "007_audit_immutable",
+    // the audit log can be added to, never changed or emptied (owner rule: "the log is very important")
+    sql: `
+      ALTER TABLE audit_log ADD COLUMN ip_hash TEXT;
+      ALTER TABLE audit_log ADD COLUMN request_id TEXT;
+      CREATE INDEX audit_entity ON audit_log(entity, entity_id);
+      CREATE TRIGGER audit_log_no_update BEFORE UPDATE ON audit_log BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
+      CREATE TRIGGER audit_log_no_delete BEFORE DELETE ON audit_log BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
+    `,
+  },
+  {
+    id: "008_error_logs",
+    sql: `
+      CREATE TABLE error_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        fingerprint TEXT NOT NULL UNIQUE,      -- same problem = one row with a count
+        source TEXT NOT NULL,                  -- server | browser | action
+        message TEXT NOT NULL,
+        detail TEXT,                           -- stack / context, secrets already removed
+        url TEXT,
+        count INTEGER NOT NULL DEFAULT 1,
+        first_at TEXT NOT NULL,
+        last_at TEXT NOT NULL,
+        resolved INTEGER NOT NULL DEFAULT 0,
+        resolved_at TEXT,
+        resolved_by INTEGER
+      );
+      CREATE INDEX error_logs_last ON error_logs(last_at);
+    `,
+  },
 ];

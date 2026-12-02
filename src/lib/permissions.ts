@@ -14,6 +14,7 @@ export const systemResources: Resource[] = [
   { key: "users", label: "المستخدمون", verbs: ["view", "create", "edit", "disable"], group: "النظام" },
   { key: "roles", label: "الأدوار والصلاحيات", verbs: ["view", "create", "edit", "delete"], group: "النظام" },
   { key: "audit", label: "سجل المراجعة", verbs: ["view", "export"], group: "النظام" },
+  { key: "errors", label: "سجل الأخطاء", verbs: ["view", "edit", "delete"], group: "النظام" },
   { key: "trash", label: "سلة المحذوفات (المجمّعة)", verbs: ["view"], group: "النظام" },
 ];
 
@@ -28,7 +29,7 @@ export const verbLabel: Record<Verb, string> = { view: "عرض", create: "إضا
 export const defaultRoles: { slug: string; name: string; system: boolean; perms: () => string[] }[] = [
   { slug: "super-admin", name: "أدمن أعلى", system: true, perms: () => ["*"] },
   { slug: "admin", name: "أدمن", system: true, perms: () => allPerms().filter((p) => !p.startsWith("otp.")) },
-  { slug: "editor", name: "محرر", system: true, perms: () => allPerms().filter((p) => /\.(view|create|edit|hide|trash|restore|export)$/.test(p) && !/^(users|roles|audit|otp|trash|ibusiness)\./.test(p) || p === "ibusiness.view" || p === "trash.view") },
+  { slug: "editor", name: "محرر", system: true, perms: () => allPerms().filter((p) => /\.(view|create|edit|hide|trash|restore|export)$/.test(p) && !/^(users|roles|audit|errors|otp|trash|ibusiness)\./.test(p) || p === "ibusiness.view" || p === "trash.view") },
 ];
 
 export type Holder = { isSuper: boolean; perms: ReadonlySet<string> };

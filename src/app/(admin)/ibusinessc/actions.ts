@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit, db } from "@/lib/db";
 import { bootstrapAdmin, endSession, noteFailure, requirePerm, startSession, tooManyAttempts, verifyPassword } from "@/lib/auth";
-import { move, restoreRow, saveGroup, saveRow, setPublished, trashRow } from "@/lib/crud";
+import { move, restoreRow, revertRow, saveGroup, saveRow, setPublished, trashRow } from "@/lib/crud";
+import { revertValues } from "@/lib/history";
 import { entity } from "@/lib/entities";
 import { syncExternal } from "@/lib/sync";
 import { touchLogin } from "@/lib/users";
@@ -98,4 +99,11 @@ export async function runSync(kind: "products" | "offers" | "categories" | "otp"
   audit(user.id, "sync", "external", kind);
   publish();
   revalidatePath("/ibusinessc/store");
+}
+export async function revertEntity(key: string, id: number, auditId: number) {
+  const e = entity(key);
+  if (!e) return;
+  const user = await requirePerm(`${e.perm}.edit`);
+  const v = revertValues(e, auditId, id);
+  if (v && revertRow(e, id, v, user.id)) { publish(); revalidatePath(`/ibusinessc/e/${key}/${id}`); }
 }

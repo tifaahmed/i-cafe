@@ -100,19 +100,29 @@ export async function saveRow(e: Entity, id: number | null, form: FormData, user
   const t = now();
   try {
     if (existing) {
-      const sets = [...e.fields.map((f) => `${col(f.name)} = @${f.name}`), "sort = @sort", "published = @published", "updated_at = @t"].join(", ");
-      db().prepare(`UPDATE ${e.table} SET ${sets} WHERE id = @id`).run({ ...values, sort, published, t, id });
+      const sets = [...e.fields.map((f) => `${col(f.name)} = @${f.name}`), "sort = @sort", "published = @published", "updated_at = @t", "updated_by = @by"].join(", ");
+      db().prepare(`UPDATE ${e.table} SET ${sets} WHERE id = @id`).run({ ...values, sort, published, t, id, by: userId });
       audit(userId, "update", e.table, id!, { before: existing, after: values });
       return { ok: true, id: id! };
     }
-    const names = [...e.fields.map((f) => col(f.name)), "sort", "published", "created_at", "updated_at"];
-    const r = db().prepare(`INSERT INTO ${e.table} (${names.join(",")}) VALUES (${names.map((n) => "@" + n).join(",")})`).run({ ...values, sort, published, created_at: t, updated_at: t });
+    const names = [...e.fields.map((f) => col(f.name)), "sort", "published", "created_at", "updated_at", "created_by", "updated_by"];
+    const r = db().prepare(`INSERT INTO ${e.table} (${names.join(",")}) VALUES (${names.map((n) => "@" + n).join(",")})`).run({ ...values, sort, published, created_at: t, updated_at: t, created_by: userId, updated_by: userId });
     audit(userId, "create", e.table, Number(r.lastInsertRowid), values);
     return { ok: true, id: Number(r.lastInsertRowid) };
   } catch (err) {
     const msg = (err as Error).message;
     return { ok: false, error: msg.includes("UNIQUE") ? "القيمة دي مستخدمة قبل كده (slug مكرر)." : "تعذّر الحفظ." };
   }
+}
+
+/** Puts an earlier version of a row back (a normal update, so it is audited too and can itself be undone). */
+export function revertRow(e: Entity, id: number, values: Record<string, string | number | null>, userId: number) {
+  const before = getRow(e, id);
+  if (!before) return false;
+  const sets = e.fields.map((f) => `${col(f.name)} = @${f.name}`).concat("updated_at = @t").join(", ");
+  db().prepare(`UPDATE ${e.table} SET ${sets} WHERE id = @id`).run({ ...values, t: now(), id });
+  audit(userId, "update", e.table, id, { before, after: values, reverted: true });
+  return true;
 }
 
 /** Safe delete: moves to the trash (deleted_at); children of a nav link go with it and come back with it. */

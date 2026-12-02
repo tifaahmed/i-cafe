@@ -34,12 +34,20 @@ export function db(): DB {
 
 export const now = () => new Date().toISOString();
 
-export function audit(userId: number | null, action: string, entity: string, entityId?: string | number, detail?: unknown) {
-  db()
-    .prepare("INSERT INTO audit_log (user_id, action, entity, entity_id, detail, at) VALUES (?,?,?,?,?,?)")
-    .run(userId, action, entity, entityId == null ? null : String(entityId), detail == null ? null : JSON.stringify(detail), now());
+const SECRET_KEY = /pass(word)?|token|secret|hash|api[_-]?key|authorization|cookie|iban|cvv/i;
+/** Removes anything secret-looking from a value before it is logged (deep). */
+export function redact<T>(v: T): T {
+  if (Array.isArray(v)) return v.map(redact) as T;
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v as object).map(([k, x]) => [k, SECRET_KEY.test(k) ? "••••••" : redact(x)])) as T;
+  return v;
 }
 
+/** The ONE place that writes the audit log. Append-only (a database trigger refuses UPDATE/DELETE). */
+export function audit(userId: number | null, action: string, entity: string, entityId?: string | number, detail?: unknown, ctx?: { requestId?: string; ipHash?: string }) {
+  db()
+    .prepare("INSERT INTO audit_log (user_id, action, entity, entity_id, detail, at, request_id, ip_hash) VALUES (?,?,?,?,?,?,?,?)")
+    .run(userId, action, entity, entityId == null ? null : String(entityId), detail == null ? null : JSON.stringify(redact(detail)), now(), ctx?.requestId ?? null, ctx?.ipHash ?? null);
+}
 export function getSetting<T = unknown>(key: string, fallback: T): T {
   const r = db().prepare("SELECT value FROM settings WHERE key = ?").get(key) as { value: string } | undefined;
   if (!r) return fallback;

@@ -19,5 +19,7 @@ export function places(user?: Holder): Place[] {
   if (ok("roles.view")) out.push({ id: "roles", title: "الأدوار والصلاحيات", group: "النظام", href: "/ibusinessc/roles", kind: "page", keywords: "roles permissions صلاحيات ادوار دور" });
   if (ok("trash.view")) out.push({ id: "trash", title: "سلة المحذوفات", group: "النظام", href: "/ibusinessc/trash", kind: "trash", keywords: "trash restore deleted محذوفات سلة استرجاع مسح" });
   if (ok("audit.view")) out.push({ id: "audit", title: "سجل المراجعة", group: "النظام", href: "/ibusinessc/audit", kind: "page", keywords: "audit log history سجل مراجعة تاريخ" });
+  if (ok("errors.view")) out.push({ id: "errors", title: "سجل الأخطاء", group: "النظام", href: "/ibusinessc/errors", kind: "page", keywords: "errors problems log bugs اخطاء مشاكل سجل اعطال" });
+  out.push({ id: "me", title: "حسابي", group: "النظام", href: "/ibusinessc/me", kind: "page", keywords: "account password profile حسابي كلمة السر تغيير" });
   return out;
 }
