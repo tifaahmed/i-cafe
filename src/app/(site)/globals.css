@@ -48,3 +48,8 @@ body { margin: 0; background: #fff; color: rgb(33 24 19); font-family: var(--f_f
 .ic-dd:hover>.ic-dd__menu,.ic-dd:focus-within>.ic-dd__menu{display:block}
 .ic-dd__menu a{display:block;padding:9px 12px;border-radius:8px;white-space:nowrap;font-size:14px;color:#33251f}
 .ic-dd__menu a:hover{background:rgb(140 74 47 / .08);color:#8c4a2f}
+
+/* Content pages: wide tables scroll inside their own box instead of being clipped on phones */
+@media (max-width: 767px) {
+  .ic-content-page table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
