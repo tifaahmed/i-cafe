@@ -41,7 +41,7 @@ export async function placeOrder(items: Item[], _prev: PlaceState, form: FormDat
     body: {
       customer_full_name: f("name"), customer_phone: f("phone"), customer_address: f("address"),
       customer_email: f("email") || undefined, customer_governorate: f("governorate") || undefined, customer_city: f("city") || undefined,
-      notes: f("notes") || undefined, membership_number: f("card") || undefined, payment_type: "cod", items: list, source: "storefront",
+      notes: f("notes") || undefined, membership_number: f("card") || undefined, payment_type: "cod", items: list, source: "icafe",
       ip_address: ip, user_agent: (h.get("user-agent") ?? "").slice(0, 1000),
     },
   });
