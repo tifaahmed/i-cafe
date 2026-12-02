@@ -1,0 +1,41 @@
+"use server";
+import { headers } from "next/headers";
+import { ib } from "@/lib/ibusiness";
+
+type Item = { slug: string; quantity: number };
+const clean = (items: Item[]) => items.filter((i) => i && typeof i.slug === "string" && Number.isInteger(i.quantity) && i.quantity > 0 && i.quantity < 100).slice(0, 50).map((i) => ({ slug: i.slug.slice(0, 190), quantity: i.quantity }));
+
+/** Delivery and goods total as ibusiness computes them (nothing the browser sends decides a price). */
+export async function quote(items: Item[], governorate: string) {
+  const r = await ib<{ data: { goods_total: number; delivery_total: number } }>("/orders/quote", { method: "POST", body: { items: clean(items), customer_governorate: governorate || null } });
+  return r.ok ? { ok: true as const, goods: r.json.data.goods_total, delivery: r.json.data.delivery_total } : { ok: false as const, message: r.json.message ?? "تعذّر حساب الشحن." };
+}
+
+export type PlaceState = { ok: boolean; code?: string; message?: string; errors?: Record<string, string> };
+
+export async function placeOrder(items: Item[], _prev: PlaceState, form: FormData): Promise<PlaceState> {
+  const f = (k: string) => String(form.get(k) ?? "").trim();
+  const errors: Record<string, string> = {};
+  if (f("name").length < 3) errors.name = "اكتب الاسم بالكامل.";
+  if (!/^(\+?20|0)?1[0125]\d{8}$/.test(f("phone").replace(/[\s-]/g, ""))) errors.phone = "اكتب رقم موبايل مصري صحيح.";
+  if (f("address").length < 8) errors.address = "اكتب العنوان بالتفصيل.";
+  if (f("email") && !/^\S+@\S+\.\S+$/.test(f("email"))) errors.email = "الإيميل مش صحيح.";
+  const list = clean(items);
+  if (!list.length) return { ok: false, message: "السلة فاضية." };
+  if (Object.keys(errors).length) return { ok: false, errors };
+
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim().slice(0, 45) || undefined; // the buyer's own address, not ours
+  const r = await ib<{ order: { order_code: string } }>("/orders", {
+    method: "POST",
+    body: {
+      customer_full_name: f("name"), customer_phone: f("phone"), customer_address: f("address"),
+      customer_email: f("email") || undefined, customer_governorate: f("governorate") || undefined, customer_city: f("city") || undefined,
+      notes: f("notes") || undefined, payment_type: "cod", items: list, source: "storefront",
+      ip_address: ip, user_agent: (h.get("user-agent") ?? "").slice(0, 1000),
+    },
+  });
+  if (r.ok && r.json.order?.order_code) return { ok: true, code: r.json.order.order_code };
+  const first = r.json.errors ? Object.values(r.json.errors)[0]?.[0] : undefined;
+  return { ok: false, message: first ?? r.json.message ?? "تعذّر إرسال الطلب. جرّب تاني." };
+}

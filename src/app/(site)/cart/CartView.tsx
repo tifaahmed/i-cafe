@@ -24,7 +24,7 @@ export default function CartView() {
       ))}
       <p style={{ fontSize: "1.2rem", marginTop: "1rem" }}>الإجمالي: <b>{money(total)}</b> <small>(الشحن يتحدد عند الطلب)</small></p>
       <button onClick={clearCart}>تفريغ السلة</button>
-      <p style={{ opacity: .7 }}>إتمام الطلب أونلاين: الخطوة الجاية.</p>
+      <a className="ic-button" href="/checkout" style={{ display: "inline-block", marginInlineStart: ".6rem" }}>إتمام الطلب</a>
     </div>
   );
 }
