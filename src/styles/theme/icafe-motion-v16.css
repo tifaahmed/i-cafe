@@ -1,0 +1,30 @@
+body[data-icafe-motion=true] :is(#MainContent,.ic-footer-v11){overflow-x:clip}
+body .ic-finder .ic-finder__options{gap:12px;isolation:isolate}
+body .ic-finder .ic-finder__options button{position:relative;min-width:0;border:1px solid #d9caba;border-radius:9px;background:#fffdf9;color:#5c4030;box-shadow:none;transform:none;transform-origin:center;transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s ease,background-color .22s ease,box-shadow .22s ease}
+body .ic-finder .ic-finder__options button[aria-pressed=true]{z-index:1;border-color:#986838;background:#f2e6d1;color:#613b23;font-weight:600;box-shadow:0 0 0 1px #986838,0 0 22px rgb(187 143 83 / .22),0 6px 16px rgb(98 60 33 / .1);transform:scale(1.05)}
+body .ic-finder .ic-finder__options button[aria-pressed=true]::after{content:"✓";position:absolute;inset-inline-end:7px;top:7px;display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#986838;color:#fff;font:700 12px/1 var(--icafe-sans);pointer-events:none}
+body .ic-finder .ic-finder__options--type button{padding-inline:24px}
+body .ic-finder .ic-finder__options--type button[aria-pressed=true]::after{top:50%;transform:translateY(-50%)}
+body .ic-finder .ic-finder__options button:focus-visible{outline:2px solid #8c4a2f;outline-offset:4px}
+@media(hover:hover){body .ic-finder .ic-finder__options button:not([aria-pressed=true]):hover{border-color:#b9956d;background:#fffaf2}}
+@media(max-width:767px){body .ic-finder .ic-finder__options{gap:10px}body .ic-finder .ic-finder__options button[aria-pressed=true]{transform:scale(1.045);box-shadow:0 0 0 1px #986838,0 0 18px rgb(187 143 83 / .2),0 5px 12px rgb(98 60 33 / .08)}}
+@media(prefers-reduced-motion:no-preference){
+  body[data-icafe-motion=true][data-ic-motion-status=on] [data-ic-motion-mode=section][data-ic-motion-state=observed]{opacity:0}
+  body[data-icafe-motion=true] .ic-hero{--ic-intro-offset:30px;--ic-intro-scale:1.15}
+  body[data-icafe-motion=true] .ic-hero .ic-hero__image{animation:icafe-v16-hero-cover 3s cubic-bezier(.2,.75,.25,1) backwards;transform-origin:center}
+  body[data-icafe-motion=true] .ic-hero__copy>:is(.ic-eyebrow,h1,.ic-prose,.ic-hero__actions,.ic-hero__note){animation:icafe-v16-hero-copy .85s cubic-bezier(.2,.8,.2,1) backwards}
+  body[data-icafe-motion=true] .ic-hero__copy>h1{animation-delay:.05s}
+  body[data-icafe-motion=true] .ic-hero__copy>.ic-prose{animation-delay:.14s}
+  body[data-icafe-motion=true] .ic-hero__copy>.ic-hero__actions{animation-delay:.23s}
+  body[data-icafe-motion=true] .ic-hero__copy>.ic-hero__note{animation-delay:.3s}
+  body[data-icafe-motion=true] .ic-hero__actions:has(a:active){animation-play-state:paused}
+  @keyframes icafe-v16-hero-cover{from{transform:scale(var(--ic-intro-scale,1.15))}to{transform:scale(1)}}
+  @keyframes icafe-v16-hero-copy{from{opacity:.12;transform:translate3d(var(--ic-intro-offset,30px),0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+}
+@media(max-width:767px) and (prefers-reduced-motion:no-preference){body[data-icafe-motion=true] .ic-hero{--ic-intro-offset:22px;--ic-intro-scale:1.10}body[data-icafe-motion=true] .ic-hero .ic-hero__image{transform-origin:center top}}
+@media(prefers-reduced-motion:reduce){body .ic-finder .ic-finder__options button{transition:none}}
+
+
+body hdt-reval-items :is(.hdt-card-product,.hdt-reval-item,[reval]){opacity:1!important}
+body :is(.ic-atelier,.ic-catalog-card,.ic-collection-tile,.ic-cross-card,.ic-quick-cross){translate:none!important}
+body :is(.ic-atelier__image,.ic-catalog-card__image,.ic-collection-tile__image){transform:none!important;transition:none!important}

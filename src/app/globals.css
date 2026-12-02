@@ -1,26 +1,50 @@
-@import "tailwindcss";
+@import "../styles/theme/base.css";
+@import "../styles/theme/theme.css";
+@import "../styles/theme/icafe-search.css";
+@import "../styles/theme/icafe-growth.css";
+@import "../styles/theme/icafe-brand.css";
+@import "../styles/theme/icafe-commerce.css";
+@import "../styles/theme/icafe-atelier.css";
+@import "../styles/theme/icafe-v5.css";
+@import "../styles/theme/icafe-v6.css";
+@import "../styles/theme/icafe-v7.css";
+@import "../styles/theme/icafe-v8.css";
+@import "../styles/theme/icafe-v11.css";
+@import "../styles/theme/icafe-header-v12.css";
+@import "../styles/theme/icafe-drawer-v12.css";
+@import "../styles/theme/icafe-motion-v16.css";
 
+/* متغيرات الثيم (مأخوذة من config/settings_data.json) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --aspect-ratiocus1: 0.716; --scrollbar-w: 0px;
+  --spacing-0-2:.2rem;--spacing-0-4:.4rem;--spacing-0-6:.6rem;--spacing-0-8:.8rem;--spacing-1:1rem;--spacing-1-2:1.2rem;--spacing-1-4:1.4rem;--spacing-1-6:1.6rem;--spacing-1-8:1.8rem;--spacing-2:2rem;--spacing-2-2:2.2rem;--spacing-2-4:2.4rem;--spacing-2-6:2.6rem;--spacing-2-8:2.8rem;--spacing-3:3rem;--spacing-3-2:3.2rem;--spacing-3-4:3.4rem;--spacing-3-6:3.6rem;--spacing-3-8:3.8rem;--spacing-4:4rem;--spacing-4-2:4.2rem;--spacing-4-4:4.4rem;--spacing-4-8:4.8rem;--spacing-5:5rem;--spacing-5-6:5.6rem;--spacing-6:6rem;--spacing-6-4:6.4rem;--spacing-7:7rem;--spacing-7-2:7.2rem;--spacing-8:8rem;--spacing-9:9rem;--spacing-10:10rem;
+  --color-base-background:255 255 255; --color-base-text:33 24 19; --color-focus:33 24 19;
+  --color-foreground:33 24 19; --color-foreground2:119 105 94; --color-background2:255 255 255; --color-accent:33 24 19;
+  --color-secondary:0 0 0; --color-tertiary:0 0 0;
+  --hdt-btn-color:255 249 240; --hdt-btn-bg:140 74 47; --hdt-btn-border-color:140 74 47;
+  --hdt-btn-hover-color:255 249 240; --hdt-btn-hover-bg:162 86 55; --hdt-btn-hover-border-color:162 86 55;
+  --hdt-btn-outline-color:140 74 47; --hdt-btn-outline-border-color:140 74 47;
+  --hdt-link-color:140 74 47; --hdt-link-hover-color:33 24 19;
+  --color-line-border:232 227 223; --color-overlay:0 0 0;
+  --color-pr-price:33 24 19; --color-pr-sale-price:33 24 19; --color-pr-text:33 24 19;
+  --color-input-primary:255 255 255; --color-input-secondary:119 105 94;
+  --f_family_1:"IBM Plex Sans Arabic",sans-serif; --f_family_2:"Noto Naskh Arabic",serif; --f_family_3:"IBM Plex Sans Arabic",sans-serif;
+  --font-body-family:var(--f_family_1); --font-body-weight:400; --font-body-weight-bold:700;
+  --font-heading-family:var(--f_family_2); --font-sheading-family:var(--f_family_3); --font-heading-weight:600;
+  --font-body-line-height:1.8; --font-body-spacing:0em; --font-heading-scale:1; --font-heading-line-height:1.5; --font-heading-spacing:0em; --button-line-height:1.2;
+  --h0-size:6.4rem;--h1-size:5.4rem;--h2-size:4.2rem;--h3-size:3.4rem;--h4-size:2.8rem;--h5-size:2.4rem;--h6-size:1.6rem;
+  --h0-size-mb:3.2rem;--h1-size-mb:3.2rem;--h2-size-mb:2.8rem;--h3-size-mb:2.4rem;--h4-size-mb:2rem;--h5-size-mb:1.8rem;--h6-size-mb:1.4rem;
+  --text-xs:1rem;--text-sm:1.2rem;--text-base:1.4rem;--text-lg:1.6rem;--text-xl:1.8rem;--text-2xl:2rem;
+  --font-light:300;--font-normal:400;--font-medium:500;--font-semibold:600;--font-bold:700;
+  --spacing-x:15px; --spacing-y:15px; --container-max-width:132rem; --container-max-width-padding-lg:142rem; --container-max-width-padding-md:138rem; --container-width-margin:0rem;
+  --spacing-sections-desktop:0px; --spacing-sections-mobile:0px;
+  --radius-2xs:0rem;--radius-xs:0rem;--radius-sm:0rem;--radius:0rem;--radius-lg:0rem;
+  --btn-radius:.2rem; --input-radius:.2rem;
 }
+body { margin: 0; background: #fff; color: rgb(33 24 19); font-family: var(--f_family_1); }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+/* قوائم منسدلة للهيدر */
+.ic-dd__menu{display:none;position:absolute;top:100%;inset-inline-start:0;min-width:210px;margin:0;padding:8px;list-style:none;background:#fffaf4;border:1px solid rgb(116 78 50 / .14);border-radius:12px;box-shadow:0 12px 32px rgb(41 28 23 / .12);z-index:60}
+.ic-dd:hover>.ic-dd__menu,.ic-dd:focus-within>.ic-dd__menu{display:block}
+.ic-dd__menu a{display:block;padding:9px 12px;border-radius:8px;white-space:nowrap;font-size:14px;color:#33251f}
+.ic-dd__menu a:hover{background:rgb(140 74 47 / .08);color:#8c4a2f}

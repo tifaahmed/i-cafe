@@ -1,0 +1,22 @@
+/* iCafe: precise card controls, compact copy and consistent footer icons. */
+.ic-atelier .ic-atelier__copy h3{min-height:0;line-height:1.55}
+.ic-atelier .ic-atelier__copy>p{min-height:0;margin:2px 0 0;line-height:1.7}
+.ic-atelier .ic-atelier__select select{min-height:44px;padding:9px 12px;padding-inline-end:32px;border:1px solid #a57891;border-radius:6px;background:#faf5f8;color:#552243;font-size:14px;font-weight:500;transition:border-color .18s,background .18s}
+.ic-atelier .ic-atelier__select select:hover{border-color:#552243;background:#f7eef3}
+.ic-atelier .ic-atelier__select select:focus-visible{outline:2px solid #552243;outline-offset:2px;background:#fff}
+.ic-atelier .ic-atelier__select svg{width:15px;height:15px;inset-inline-end:11px;top:50%;transform:translateY(-50%);stroke:#552243;stroke-width:1.8}
+.ic-story-links>a{grid-template-columns:minmax(0,1fr) 20px}
+.ic-footer__social-column{align-self:start}
+.ic-footer .ic-footer-socials{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;padding:0}
+.ic-footer .ic-footer-socials>a{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid #ded5da;border-radius:50%;background:#fff;color:#552243;line-height:1;text-decoration:none;transition:background .18s,color .18s,border-color .18s}
+.ic-footer .ic-footer-socials svg{display:block;width:20px;height:20px;flex:none}
+.ic-footer .ic-footer-socials>a:hover{background:#552243;color:#fff;border-color:#552243}
+.ic-footer .ic-footer-socials>a:focus-visible{outline:2px solid #552243;outline-offset:3px}
+.ic-footer .ic-payments{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;direction:ltr}
+.ic-footer .ic-payments>.ic-payment,.ic-footer .ic-payments>.ic-local-payment{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;min-width:40px;max-width:40px;height:26px;min-height:26px;max-height:26px;margin:0;padding:0;vertical-align:middle}
+.ic-footer .ic-payments>.ic-local-payment{overflow:hidden;border:1px solid #d9d3ce;border-radius:3px;background:#fff;color:#352c28!important}
+.ic-footer .ic-local-payment--meeza img{display:block;flex:none;width:32px;height:20px;max-width:32px;max-height:20px;object-fit:contain}
+.ic-footer .ic-local-payment svg{display:block;flex:none;width:28px;height:20px;color:inherit}
+@container(max-width:265px){.ic-atelier .ic-atelier__copy h3{min-height:0;line-height:1.6}.ic-atelier .ic-atelier__copy>p{min-height:0;margin-top:2px}.ic-atelier .ic-atelier__select select{font-size:13px;padding-inline-start:10px;padding-inline-end:30px}}
+@media(max-width:767px){.ic-story-links>a{grid-template-columns:minmax(0,1fr) 16px}.ic-footer__social-column{grid-column:1/-1}.ic-footer .ic-footer-socials{justify-content:flex-start;gap:12px}.ic-footer__brand p{line-height:1.9}}
+@media(prefers-reduced-motion:reduce){.ic-atelier .ic-atelier__select select,.ic-footer .ic-footer-socials>a{transition:none}}
