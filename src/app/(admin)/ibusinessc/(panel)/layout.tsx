@@ -8,6 +8,7 @@ import { places } from "@/lib/admin-nav";
 import { cookies } from "next/headers";
 import { holds } from "@/lib/permissions";
 import { openProblemCount } from "@/lib/errors";
+import { newMessageCount } from "@/lib/ui-admin";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -21,6 +22,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <SideLink href="/ibusinessc">الرئيسية</SideLink>
           {shownEntities.length > 0 && <h2>محتوى الموقع</h2>}
           {shownEntities.map((e) => <SideLink key={e.key} href={`/ibusinessc/e/${e.key}`}>{e.plural}</SideLink>)}
+          {holds(user, "uitexts.view") && <SideLink href="/ibusinessc/ui-texts">نصوص الواجهة</SideLink>}
+          {holds(user, "messages.view") && <SideLink href="/ibusinessc/messages" badge={newMessageCount()}>رسائل النماذج</SideLink>}
           {holds(user, "texts.edit") && <><h2>نصوص وصور الموقع</h2>
           {groupsDef.map((g) => <SideLink key={g.key} href={`/ibusinessc/settings/${g.key}`}>{g.label}</SideLink>)}</>}
           {(holds(user, "ibusiness.view") || holds(user, "otp.view")) && <h2>المتجر (من ibusiness)</h2>}

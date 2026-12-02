@@ -35,6 +35,7 @@ export type Entity = {
   seo: boolean;           // every row is a public page -> has the SEO tab
   siteLinks: (row: Record<string, unknown>) => SiteLink[];   // "On the site" buttons; [] = the row has no public page of its own
   children?: { entity: string; fk: string; onDelete: "block" | "trash" }[];   // delete shows these first
+  superOnly?: boolean;    // only the top admin may use it (custom scripts)
   external?: false;       // ibusiness data is read-only and lives outside this registry
   fields: Field[];
   title: string;          // column shown as the record's name
@@ -45,6 +46,7 @@ export type Entity = {
 const ICONS: [string, string][] = [["truck", "شاحنة"], ["payment", "دفع"], ["cup", "فنجان"], ["shield", "درع"], ["bean", "حبة بن"]];
 export const NAV_LOCATIONS: [string, string][] = [["header", "الهيدر (القائمة العلوية)"], ["footer_shop", "الفوتر — تسوّق"], ["footer_help", "الفوتر — مساعدة"]];
 
+export const CHANNEL_KINDS: [string, string][] = [["phone", "تليفون"], ["whatsapp", "واتساب"], ["email", "إيميل"], ["facebook", "فيسبوك"], ["instagram", "إنستجرام"], ["tiktok", "تيك توك"], ["youtube", "يوتيوب"], ["x", "إكس (تويتر)"], ["website", "موقع"], ["location", "فرع / موقع جغرافي"]];
 export const entities: Entity[] = [
   {
     key: "nav", group: "محتوى الموقع", icon: "menu", color: "#0ea5e9", perm: "nav", hidden: true, sortable: true, trash: true, seo: false, siteLinks: () => [{ label: "الصفحة الرئيسية", url: "/" }], children: [{ entity: "nav", fk: "parent_id", onDelete: "trash" }], table: "nav_links", label: "رابط قائمة", plural: "روابط القوائم", title: "label", extra: ["location", "href"],
@@ -100,6 +102,26 @@ export const entities: Entity[] = [
     fields: [
       { name: "from_path", label: "الرابط القديم", type: "url", required: true, hint: "المسار القديم بدون ? وما بعدها، يبدأ بـ /" },
       { name: "to_path", label: "يتحوّل إلى", type: "url", required: true, hint: "المسار الجديد داخل الموقع، يبدأ بـ /" },
+    ],
+  },
+  {
+    key: "channels", group: "الإعدادات", icon: "phone", color: "#06b6d4", perm: "channels", hidden: true, sortable: true, trash: true, seo: false, siteLinks: () => [{ label: "صفحة اتصل بنا", url: "/contact" }], table: "contact_channels", label: "قناة تواصل", plural: "قنوات التواصل", title: "label", extra: ["kind", "value"],
+    searchable: ["label", "value"],
+    fields: [
+      { name: "kind", label: "النوع", type: "select", required: true, options: CHANNEL_KINDS },
+      { name: "label", label: "الاسم الظاهر", type: "text", required: true, maxLength: 80 },
+      { name: "value", label: "القيمة (رقم / عنوان / رابط)", type: "text", required: true, maxLength: 300, hint: "التليفون والواتساب بصيغة +20… والإيميل عنوان صحيح والروابط تبدأ بـ https://" },
+      { name: "lat", label: "خط العرض (GPS)", type: "gps", hint: "بين -90 و90. لو كتبت الإحداثيين هيظهر للقناة خريطة لوحدها." },
+      { name: "lng", label: "خط الطول (GPS)", type: "gps", hint: "بين -180 و180" },
+    ],
+  },
+  {
+    key: "scripts", group: "الإعدادات", icon: "code", color: "#a855f7", perm: "scripts", hidden: true, sortable: true, trash: true, seo: false, superOnly: true, siteLinks: () => [{ label: "الصفحة الرئيسية", url: "/" }], table: "custom_scripts", label: "سكريبت", plural: "سكريبتات وأكواد التتبع", title: "name", extra: ["placement"],
+    searchable: ["name"],
+    fields: [
+      { name: "name", label: "الاسم", type: "text", required: true, maxLength: 80 },
+      { name: "placement", label: "مكان الإدراج", type: "select", required: true, options: [["head", "داخل head"], ["body_end", "آخر الصفحة"]] },
+      { name: "code", label: "الكود", type: "textarea", required: true, maxLength: 20000, hint: "كود JavaScript فقط، من غير وسم <script>. بيتحط في كل صفحات الموقع. للأدمن الأعلى بس، وكل تغيير متسجّل." },
     ],
   },
 ];

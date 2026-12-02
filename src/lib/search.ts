@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { entities, groupsDef } from "./entities";
 import { getGroup } from "./content";
+import { listUiTexts } from "./ui-admin";
 
 // ---- matching -------------------------------------------------------------------------------
 export type Kind = "whole" | "start" | "end" | "inside";
@@ -90,6 +91,7 @@ export function searchDatabase(q: string, kinds: Kind[], allow: (perm: string) =
     return { id: g.key, title: g.label, trashed: false, editUrl: `/ibusinessc/settings/${g.key}`, values: g.fields.filter((f) => f.type !== "image" && f.type !== "url").map((f) => ({ field: f.label, text: String(vals[f.name] ?? "") })) };
   });
   if (allow("texts.edit")) scan("نصوص وصور الموقع", "settings", setRows);
+  if (allow("uitexts.view")) scan("نصوص الواجهة", "ui_texts", listUiTexts().map((r) => ({ id: r.key, title: r.key, trashed: false, editUrl: `/ibusinessc/ui-texts?q=${encodeURIComponent(r.key)}`, values: [{ field: "النص", text: r.value }] })));
   // products & offers copied from ibusiness (both languages); a removed one counts as "trashed"
   if (allow("ibusiness.view")) for (const [table, label, titleKey, fieldsList] of [["ext_products", "المنتجات (ibusiness)", "name", ["name", "short_subject", "description"]], ["ext_offers", "العروض (ibusiness)", "title", ["title", "short_description", "full_description"]], ["ext_categories", "أقسام المنتجات (ibusiness)", "name", ["name"]]] as const) {
     const rows = db().prepare(`SELECT data, removed_at FROM ${table}`).all() as { data: string; removed_at: string | null }[];

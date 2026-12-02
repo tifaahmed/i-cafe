@@ -217,4 +217,39 @@ export const migrations: { id: string; sql: string }[] = [
       CREATE INDEX ext_orders_code ON ext_orders(order_code);
     `,
   },
+  {
+    id: "010_channels_messages_scripts_ui",
+    sql: `
+      CREATE TABLE contact_channels (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,                 -- phone | whatsapp | email | facebook | instagram | tiktok | youtube | x | website | location
+        label TEXT NOT NULL,
+        value TEXT NOT NULL,                -- number / address / link
+        lat TEXT, lng TEXT,                 -- GPS: when both are set the site shows a map for this channel
+        sort INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1,
+        deleted_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, created_by INTEGER, updated_by INTEGER
+      );
+      CREATE TABLE custom_scripts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        placement TEXT NOT NULL DEFAULT 'head',   -- head | body_end
+        code TEXT NOT NULL,
+        sort INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 0,
+        deleted_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, created_by INTEGER, updated_by INTEGER
+      );
+      CREATE TABLE form_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,                 -- newsletter | contact
+        name TEXT, email TEXT, phone TEXT, message TEXT,
+        status TEXT NOT NULL DEFAULT 'new', -- new | read | done
+        ip_hash TEXT,
+        created_at TEXT NOT NULL, handled_by INTEGER, handled_at TEXT, deleted_at TEXT
+      );
+      CREATE TABLE ui_texts (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at TEXT NOT NULL, updated_by INTEGER
+      );
+    `,
+  },
 ];

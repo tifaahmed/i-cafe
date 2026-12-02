@@ -19,6 +19,7 @@ export function checkField(f: Field, raw: string | number | null | undefined): s
   if (f.type === "slug" && !SLUG.test(v)) return "الرابط (slug) حروف إنجليزية صغيرة وأرقام وشرطات فقط.";
   if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return `«${f.label}» بريد إلكتروني غير صالح.`;
   if (f.type === "phone" && !/^\+[1-9]\d{7,14}$/.test(v)) return `«${f.label}» لازم يكون رقم دولي بصيغة +20…`;
+  if (f.type === "gps") { const n = Number(v); const lim = f.name === "lat" ? 90 : 180; if (!Number.isFinite(n) || Math.abs(n) > lim) return `«${f.label}» رقم بين -${lim} و${lim}.`; }
   if (f.seo === "description" && (v.length < SEO_LIMITS.description.min || v.length > SEO_LIMITS.description.max)) return `وصف البحث لازم يكون ${SEO_LIMITS.description.min}–${SEO_LIMITS.description.max} حرف (الحالي ${v.length}).`;
   if (f.seo === "title" && v.length > SEO_LIMITS.title.max) return `عنوان البحث لازم يكون ${SEO_LIMITS.title.max} حرف أو أقل (الحالي ${v.length}).`;
   return null;

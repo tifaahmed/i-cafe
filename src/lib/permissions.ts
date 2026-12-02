@@ -15,21 +15,24 @@ export const systemResources: Resource[] = [
   { key: "roles", label: "الأدوار والصلاحيات", verbs: ["view", "create", "edit", "delete"], group: "النظام" },
   { key: "audit", label: "سجل المراجعة", verbs: ["view", "export"], group: "النظام" },
   { key: "errors", label: "سجل الأخطاء", verbs: ["view", "edit", "delete"], group: "النظام" },
+  { key: "messages", label: "رسائل النماذج (نشرة واتصل بنا)", verbs: ["view", "edit", "delete", "export"], group: "العملاء والرسائل" },
+  { key: "uitexts", label: "نصوص الواجهة (أزرار ورسائل)", verbs: ["view", "edit"], group: "نصوص الموقع" },
   { key: "trash", label: "سلة المحذوفات (المجمّعة)", verbs: ["view"], group: "النظام" },
 ];
 
 export const resources = (): Resource[] => [
-  ...entities.map((e): Resource => ({ key: e.perm, label: e.plural, verbs: contentVerbs, group: "محتوى الموقع" })),
+  ...entities.map((e): Resource => ({ key: e.perm, label: e.plural, verbs: contentVerbs, group: "محتوى الموقع", superOnly: e.superOnly })),
   ...systemResources,
 ];
+const superOnlyKeys = () => new Set(resources().filter((r) => r.superOnly).map((r) => r.key));
 export const allPerms = (): string[] => resources().flatMap((r) => r.verbs.map((v) => `${r.key}.${v}`));
 export const verbLabel: Record<Verb, string> = { view: "عرض", create: "إضافة", edit: "تعديل", hide: "إخفاء/إظهار", trash: "للسلة", restore: "استرجاع", delete: "حذف نهائي", export: "تصدير", disable: "إيقاف", sync: "تحديث", start: "بدء" };
 
 /** Roles that exist from the start. `editor` edits and hides content but cannot delete for good, manage people or see audit/OTP. */
 export const defaultRoles: { slug: string; name: string; system: boolean; perms: () => string[] }[] = [
   { slug: "super-admin", name: "أدمن أعلى", system: true, perms: () => ["*"] },
-  { slug: "admin", name: "أدمن", system: true, perms: () => allPerms().filter((p) => !p.startsWith("otp.")) },
-  { slug: "editor", name: "محرر", system: true, perms: () => allPerms().filter((p) => /\.(view|create|edit|hide|trash|restore|export)$/.test(p) && !/^(users|roles|audit|errors|otp|trash|ibusiness)\./.test(p) || p === "ibusiness.view" || p === "trash.view") },
+  { slug: "admin", name: "أدمن", system: true, perms: () => allPerms().filter((p) => !superOnlyKeys().has(p.split(".")[0])) },
+  { slug: "editor", name: "محرر", system: true, perms: () => allPerms().filter((p) => /\.(view|create|edit|hide|trash|restore|export)$/.test(p) && !/^(users|roles|audit|errors|otp|trash|ibusiness|messages|scripts)\./.test(p) || p === "ibusiness.view" || p === "trash.view") },
 ];
 
 export type Holder = { isSuper: boolean; perms: ReadonlySet<string> };

@@ -15,7 +15,7 @@ const walk = (d, out = []) => {
 };
 const files = walk(path.join(root, "src")).map((p) => path.relative(root, p));
 const adminFile = (f) => f.includes("(admin)") || f.startsWith("src/components/admin");
-const WRITE_OK = /^src\/lib\/(crud|sync|content|db|auth|customer|migrations|audit|errors|users|roles|media|forms)\.ts$/;
+const WRITE_OK = /^src\/lib\/(crud|sync|content|db|auth|customer|migrations|audit|errors|users|roles|media|forms|ui-admin|site-extras)\.ts$/;
 
 const rules = [
   { id: "raw-img-in-admin", why: "images in the dashboard go through one MediaImage component", scope: (f) => adminFile(f) && !f.endsWith("MediaImage.tsx"), re: /<img[\s>]/g },
