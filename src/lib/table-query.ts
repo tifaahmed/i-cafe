@@ -20,7 +20,9 @@ export function parseState(e: Entity, sp: SP): TableState {
   for (const fl of e.fields) { const v = one(sp[`f_${fl.name}`]).trim(); if (v) f[fl.name] = v.slice(0, 120); }
   const sortable = new Set(["sort", "created_at", "updated_at", ...e.fields.filter((x) => !x.secret).map((x) => x.name)]);
   const per = Number(one(sp.per)); 
-  const cols = one(sp.cols) ? one(sp.cols).split(",").filter((c) => e.fields.some((x) => x.name === c) || c === "created_at" || c === "updated_at") : null;
+  const picked = Array.isArray(sp.colpick) ? sp.colpick.join(",") : sp.colpick ?? "";
+  const colsRaw = picked || one(sp.cols);
+  const cols = colsRaw ? colsRaw.split(",").filter((c) => e.fields.some((x) => x.name === c) || c === "created_at" || c === "updated_at") : null;
   return {
     q: one(sp.q).trim().slice(0, 120), f,
     sort: sortable.has(one(sp.sort)) ? one(sp.sort) : "sort", dir: one(sp.dir) === "desc" ? "desc" : "asc",

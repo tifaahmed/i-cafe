@@ -20,7 +20,7 @@ export default async function EntityEdit({ params, searchParams }: { params: Pro
   return (
     <>
       <h1>{isNew ? `إضافة ${e.label}` : `تعديل ${e.label}`}</h1>
-      <p className="sub"><a href={`/ibusinessc/e/${key}`}>← {e.plural}</a></p>
+      <p className="sub"><a href={`/ibusinessc/e/${key}`}>← {e.plural}</a>{row && e.siteLinks(row).map((l) => <> · <a key={l.url} href={l.url} target="_blank" rel="noopener">على الموقع: {l.label}</a></>)}</p>
       <div className="card" style={{ maxWidth: 720 }}>
         {row?.deleted_at ? <div className="msg err">السجل ده في سلة المحذوفات — استرجعه الأول من «سلة المحذوفات».</div> : (
           <EntityForm

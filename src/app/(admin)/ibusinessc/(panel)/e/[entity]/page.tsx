@@ -32,7 +32,8 @@ export default async function EntityList({ params, searchParams }: { params: Pro
     <>
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div><h1>{e.plural}</h1><p className="sub">{total} نتيجة{st.trash ? " في السلة" : ""}. التغيير بينزل في الموقع فورًا.</p></div>
-        {canCreate && <a className="btn" href={`${base}/new`}>+ إضافة {e.label}</a>}
+        <div className="row">{holds(user, `${e.perm}.export`) && <a className="btn ghost" href={`/ibusinessc/export/${key}${qs(st)}`}>تصدير Excel</a>}
+        {canCreate && <a className="btn" href={`${base}/new`}>+ إضافة {e.label}</a>}</div>
       </div>
       <div className="row" style={{ marginBottom: 12 }}>
         {tiles.map(([v, l, n]) => <a key={v} className={`btn ghost sm${!st.trash && st.show === v ? " on" : ""}`} href={base + qs(st, { show: v, trash: 0, page: 1 })}>{l} <b>{n}</b></a>)}
@@ -53,6 +54,7 @@ export default async function EntityList({ params, searchParams }: { params: Pro
           <select name="view" defaultValue={st.view} aria-label="العرض" style={{ maxWidth: 110 }}><option value="rows">جدول</option><option value="cards">كروت</option></select>
           <input type="hidden" name="sort" value={st.sort} /><input type="hidden" name="dir" value={st.dir} />
           {st.trash && <input type="hidden" name="trash" value="1" />}{st.show !== "all" && <input type="hidden" name="show" value={st.show} />}
+          <details><summary className="btn ghost">الأعمدة</summary><div className="opts">{[...e.fields.filter((f) => !f.secret && f.type !== "image").map((f) => f.name), "created_at", "updated_at"].map((c) => <label key={c}><input type="checkbox" name="colpick" value={c} defaultChecked={cols.includes(c)} /><span>{label(c)}</span></label>)}</div></details>
           <button className="btn">تطبيق</button>
           <a className="btn ghost" href={base}>مسح الفلاتر</a>
         </div>
@@ -85,6 +87,7 @@ export default async function EntityList({ params, searchParams }: { params: Pro
                       {canEdit && st.sort === "sort" && <form action={moveEntity.bind(null, key, Number(r.id), 1)}><button className="btn ghost sm" aria-label="لتحت">↓</button></form>}
                       {canHide && <form action={togglePublished.bind(null, key, Number(r.id), !r.published)}><button className="btn ghost sm">{r.published ? "إخفاء" : "إظهار"}</button></form>}
                       {canEdit && <a className="btn ghost sm" href={`${base}/${r.id}`}>تعديل</a>}
+                      {e.siteLinks(r).slice(0, 1).map((l) => <a key={l.url} className="btn ghost sm" href={l.url} target="_blank" rel="noopener">على الموقع: {l.label}</a>)}
                       {canTrash && <form action={trashEntity.bind(null, key, Number(r.id))}><button className="btn danger sm">للسلة</button></form>}
                     </div>}
                     {st.trash && <a className="btn ghost sm" href="/ibusinessc/trash">افتح السلة</a>}

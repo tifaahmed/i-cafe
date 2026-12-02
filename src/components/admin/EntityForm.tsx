@@ -1,6 +1,6 @@
 "use client";
 import MediaImage from "./MediaImage";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { Field } from "@/lib/entities";
 
 type State = { error?: string } | undefined;
@@ -10,14 +10,22 @@ export default function EntityForm({ action, fields, values, parents, published,
   parents?: { id: number; label: string }[]; published: boolean; sort?: number | null; backHref: string;
 }) {
   const [state, act, pending] = useActionState(action, undefined);
+  const [tab, setTab] = useState<"main" | "seo">("main");
+  const [lens, setLens] = useState<Record<string, number>>(() => Object.fromEntries(fields.filter((f) => f.seo).map((f) => [f.name, String(values[f.name] ?? "").length])));
+  const hasSeo = fields.some((f) => f.seo);
+  const lim = (f: Field) => (f.seo === "title" ? "حتى 58 حرف" : "من 70 إلى 160 حرف");
   return (
     <form action={act} encType="multipart/form-data">
       {state?.error && <div className="msg err" role="alert">{state.error}</div>}
+      {hasSeo && <div className="row" role="tablist" style={{ marginBottom: 12 }}>
+        <button type="button" role="tab" aria-selected={tab === "main"} className={`btn ghost sm${tab === "main" ? " on" : ""}`} onClick={() => setTab("main")}>البيانات</button>
+        <button type="button" role="tab" aria-selected={tab === "seo"} className={`btn ghost sm${tab === "seo" ? " on" : ""}`} onClick={() => setTab("seo")}>SEO</button>
+      </div>}
       {fields.map((f) => {
         const v = values[f.name] ?? "";
         return (
-          <div key={f.name}>
-            <label htmlFor={f.name}>{f.label}{f.required ? " *" : ""}</label>
+          <div key={f.name} hidden={hasSeo && (tab === "seo") !== !!f.seo}>
+            <label htmlFor={f.name}>{f.label}{f.required && <span className="req" aria-hidden="true"> *</span>}</label>
             {f.type === "textarea" || f.type === "markdown" ? <textarea id={f.name} name={f.name} defaultValue={String(v)} />
               : f.type === "select" || f.type === "icon" ? <select id={f.name} name={f.name} defaultValue={String(v)}>{f.options?.map(([val, lab]) => <option key={val} value={val}>{lab}</option>)}</select>
               : f.type === "parent" ? <select id={f.name} name={f.name} defaultValue={String(v)}><option value="">— رابط رئيسي —</option>{parents?.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
@@ -26,7 +34,8 @@ export default function EntityForm({ action, fields, values, parents, published,
                   <input id={f.name} name={f.name} type="text" defaultValue={String(v)} dir="ltr" placeholder="/images/… أو ارفع صورة" />
                   <input name={`${f.name}__file`} type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" style={{ marginTop: 6 }} />
                 </>)
-              : <input id={f.name} name={f.name} type={f.type === "number" ? "number" : "text"} defaultValue={String(v)} dir={f.type === "url" || f.type === "slug" ? "ltr" : undefined} required={f.required} />}
+              : <input id={f.name} name={f.name} type={f.type === "number" ? "number" : "text"} defaultValue={String(v)} dir={f.type === "url" || f.type === "slug" ? "ltr" : undefined} required={f.required} onChange={f.seo ? (ev) => setLens((l) => ({ ...l, [f.name]: ev.target.value.length })) : undefined} />}
+            {f.seo && <div className="hint">{lim(f)} — الحالي {lens[f.name] ?? 0}</div>}
             {f.hint && <div className="hint">{f.hint}</div>}
           </div>
         );
