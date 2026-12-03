@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import { RotateCcw } from "lucide-react";
 import { resetPanel } from "@/app/(admin)/ibusinessc/actions";
 
 /** Top admin only. Clears this browser's saved dashboard state (local/session storage, caches, cookies it can reach), signs out,
@@ -13,7 +14,7 @@ export default function ResetButton() {
   };
   return (
     <>
-      <button className="iconbtn" aria-label="إعادة ضبط اللوحة" title="إعادة ضبط اللوحة" onClick={() => ref.current?.showModal()}>⟳</button>
+      <button className="iconbtn" aria-label="إعادة ضبط اللوحة" title="إعادة ضبط اللوحة" onClick={() => ref.current?.showModal()}><RotateCcw size={16} aria-hidden /></button>
       <dialog ref={ref} className="dlg" aria-label="إعادة ضبط اللوحة">
         <form action={resetPanel} onSubmit={clear}>
           <p style={{ margin: "0 0 8px" }}><b>إعادة ضبط اللوحة؟</b></p>

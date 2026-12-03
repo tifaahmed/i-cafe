@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { DatabaseZap } from "lucide-react";
 
 type Kind = "whole" | "start" | "end" | "inside";
 type Summary = { total: number; records: number; tables: number; kinds: Record<Kind, number>; words: { word: string; kind: Kind; count: number }[] };
@@ -74,17 +75,15 @@ export default function ContentSearch() {
 
   return (
     <div className="card search">
-      <h2>الكلام ده فين؟</h2>
-      <input type="search" value={q} onChange={(e) => { setQ(e.target.value); run(e.target.value); }} maxLength={120} placeholder="اكتب أي كلمة أو جملة (عربي أو English)" aria-label="الكلام ده فين؟" style={{ border: "1px solid var(--brand)" }} />
-      <div className="opts" role="group" aria-label="مكان البحث">
-        {WHERE.map(([k, l]) => <label key={k}><input type="radio" name="where" checked={where === k} onChange={() => pickWhere(k)} onClick={() => where === k && run(q)} style={{ display: "none" }} /><span style={where === k ? { fontWeight: 700, color: "var(--brand)" } : undefined}>{l}</span></label>)}
+      <header className="cardhead"><span className="tile-icon"><DatabaseZap size={20} aria-hidden /></span><div><h2>الكلام ده فين؟</h2><p className="hint">اكتب أي كلام بالعربي أو الإنجليزي تلاقي مكانه وتعدله.</p></div></header>
+      <input type="search" value={q} onChange={(e) => { setQ(e.target.value); run(e.target.value); }} maxLength={120} placeholder="اكتب أي كلمة أو جملة (عربي أو English)" aria-label="الكلام ده فين؟" />
+      <div className="seg" role="group" aria-label="مكان البحث">
+        {WHERE.map(([k, l]) => <button type="button" key={k} className={`btn sm${where === k ? "" : " ghost"}`} aria-pressed={where === k} onClick={() => pickWhere(k)}>{l}</button>)}
       </div>
-      <div className="opts" role="group" aria-label="مكان الكلمة جوه الكلمة">
-        <span className="hint" style={{ alignSelf: "center" }}>الكلمة تيجي:</span>
-        {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
-          <label key={k} title={KIND_LABEL[k][1]}><input type="checkbox" checked={kinds.includes(k)} onChange={() => toggleKind(k)} /><span>{KIND_LABEL[k][0]}</span></label>
-        ))}
-        <span className="hint" style={{ alignSelf: "center" }}>{kinds.length === 0 || kinds.length === 4 ? "(أي مكان)" : ""}</span>
+      <div className="seg" role="group" aria-label="مكان الكلمة جوه الكلمة">
+        <span className="hint">التطابق:</span>
+        <button type="button" className={`btn sm${kinds.length === 0 || kinds.length === 4 ? "" : " ghost"}`} onClick={() => { setKinds([]); localStorage.setItem("ic.search.kinds", "[]"); run(q, where, []); }}>في أي مكان</button>
+        {(Object.keys(KIND_LABEL) as Kind[]).map((k) => <button type="button" key={k} title={KIND_LABEL[k][1]} className={`btn sm${kinds.includes(k) && kinds.length < 4 ? "" : " ghost"}`} aria-pressed={kinds.includes(k)} onClick={() => toggleKind(k)}>{KIND_LABEL[k][0]}</button>)}
       </div>
       {busy && <p className="hint" role="status">بنبحث…</p>}
       <div className="results" aria-live="polite">

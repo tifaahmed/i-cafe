@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requirePerm } from "@/lib/auth";
 import { entity } from "@/lib/entities";
 import { getRow, listRows } from "@/lib/crud";
+import { fmtDateTime } from "@/lib/datetime";
 import EntityForm from "@/components/admin/EntityForm";
 import { revertEntity, saveEntity } from "../../../../actions";
 import { historyOf } from "@/lib/history";
@@ -19,21 +20,20 @@ export default async function EntityEdit({ params, searchParams }: { params: Pro
   const values = row ?? Object.fromEntries(e.fields.map((f) => [f.name, f.type === "select" ? f.options?.[0]?.[0] ?? "" : ""]));
   return (
     <>
-      <h1>{isNew ? `إضافة ${e.label}` : `تعديل ${e.label}`}</h1>
-      <p className="sub"><a href={`/ibusinessc/e/${key}`}>← {e.plural}</a>{row && e.siteLinks(row).map((l) => <> · <a key={l.url} href={l.url} target="_blank" rel="noopener">على الموقع: {l.label}</a></>)}</p>
-      <div className="card" style={{ maxWidth: 720 }}>
-        {row?.deleted_at ? <div className="msg err">السجل ده في سلة المحذوفات — استرجعه الأول من «سلة المحذوفات».</div> : (
-          <EntityForm
-            action={saveEntity.bind(null, key, isNew ? null : Number(id))}
-            fields={e.fields} values={values as Record<string, string | number | null>} parents={parents}
-            published={row ? !!row.published : true} sort={row ? Number(row.sort) : null} backHref={`/ibusinessc/e/${key}`}
-          />
-        )}
-      </div>
+      <div className="pagehead"><h1>{isNew ? `إضافة ${e.label}` : String(row?.[e.title] ?? `تعديل ${e.label}`)}</h1></div>
+      {row?.deleted_at ? <div className="msg err">السجل ده في سلة المحذوفات — استرجعه الأول من «سلة المحذوفات».</div> : (
+        <EntityForm
+          action={saveEntity.bind(null, key, isNew ? null : Number(id))}
+          fields={e.fields} values={values as Record<string, string | number | null>} parents={parents}
+          published={row ? !!row.published : true} sort={row ? Number(row.sort) : null} backHref={`/ibusinessc/e/${key}`}
+          links={row ? e.siteLinks(row) : []}
+          meta={row ? `آخر تعديل: ${fmtDateTime(row.updated_at as string)} · تم الإنشاء: ${fmtDateTime(row.created_at as string)}` : undefined}
+        />
+      )}
       {!isNew && (() => {
         const hist = historyOf(e, Number(id));
         return (
-          <div className="card" style={{ maxWidth: 720 }}>
+          <div className="card">
             <h2>سجل التعديلات ({hist.length})</h2>
             {hist.length === 0 && <p className="hint">مفيش تعديلات مسجّلة لسه.</p>}
             {hist.map((h) => (

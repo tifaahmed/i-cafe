@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Search } from "lucide-react";
 
 type Place = { id: string; title: string; group: string; href: string; kind: "page" | "add" | "trash"; keywords: string };
 
@@ -59,11 +60,12 @@ export default function PlacesSearch({ places }: { places: Place[] }) {
   }, []);
   const go = (p: Place) => { window.location.href = p.href; };
   return (
-    <div className="card search">
-      <h2>عايز تشتغل فين؟</h2>
+    <div className="places">
+      <div className="placebar">
+      <Search size={20} aria-hidden />
       <input
         ref={input} type="search" value={q} aria-label="عايز تشتغل فين؟" role="combobox" aria-expanded={results.length > 0} aria-controls="places-list"
-        placeholder="مثال: عايز اضيف سؤال · سلة المحذوفات · الفوتر"
+        placeholder="عايز تشتغل فين؟ مثلاً: عايز اضيف سؤال، الصلاحيات، سلة المحذوفات"
         onChange={(e) => { setQ(e.target.value); setI(0); }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, results.length - 1)); }
@@ -71,9 +73,9 @@ export default function PlacesSearch({ places }: { places: Place[] }) {
           else if (e.key === "Enter" && results[i]) go(results[i]);
           else if (e.key === "Escape") { setQ(""); input.current?.blur(); }
         }}
-        style={{ border: "1px solid var(--brand)" }}
       />
-      <div className="hint">اضغط <span className="kbd">/</span> أو <span className="kbd">Ctrl</span> + <span className="kbd">K</span> من أي مكان.</div>
+      <span className="kbd" title="/ أو Ctrl+K">/</span>
+      </div>
       {q.trim() && (
         results.length ? (
           <ul className="place-list" id="places-list" role="listbox">

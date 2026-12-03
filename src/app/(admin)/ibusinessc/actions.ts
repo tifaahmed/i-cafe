@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit, db } from "@/lib/db";
 import { bootstrapAdmin, endSession, requireSuper, noteFailure, requirePerm, startSession, tooManyAttempts, verifyPassword } from "@/lib/auth";
-import { deleteForever, move, restoreRow, revertRow, saveGroup, saveRow, setPublished, trashRow } from "@/lib/crud";
+import { deleteForever, move, reorder, restoreRow, revertRow, saveGroup, saveRow, setPublished, trashRow } from "@/lib/crud";
 import { revertValues } from "@/lib/history";
 import { entity } from "@/lib/entities";
 import { syncExternal } from "@/lib/sync";
@@ -77,6 +77,14 @@ export async function moveEntity(key: string, id: number, dir: -1 | 1) {
   move(e, id, dir, user.id);
   publish();
   revalidatePath(`/ibusinessc/e/${key}`);
+}
+export async function reorderEntity(key: string, ids: number[]) {
+  const e = entity(key);
+  if (!e || !Array.isArray(ids) || !ids.every((n) => Number.isInteger(n))) return false;
+  const user = await requirePerm(`${e.perm}.edit`);
+  const ok = reorder(e, ids, user.id);
+  if (ok) { publish(); revalidatePath(`/ibusinessc/e/${key}`); }
+  return ok;
 }
 export async function saveGroupAction(key: string, _prev: { error?: string; ok?: boolean } | undefined, form: FormData) {
   const user = await requirePerm("texts.edit");

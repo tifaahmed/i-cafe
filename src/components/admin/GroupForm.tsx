@@ -1,6 +1,7 @@
 "use client";
 import MediaImage from "./MediaImage";
 import { useActionState } from "react";
+import { Save } from "lucide-react";
 import type { Field } from "@/lib/entities";
 
 type State = { error?: string; ok?: boolean } | undefined;
@@ -8,10 +9,12 @@ export default function GroupForm({ action, fields, values }: { action: (prev: S
   const [state, act, pending] = useActionState(action, undefined);
   return (
     <form action={act} encType="multipart/form-data">
+      <div className="docbar"><span className="hint grow">أي تعديل هنا بيظهر في الموقع بعد الحفظ.</span><button className="btn" disabled={pending}><Save size={16} aria-hidden />{pending ? "جارٍ الحفظ…" : "حفظ ونشر"}</button></div>
       {state?.error && <div className="msg err" role="alert">{state.error}</div>}
       {state?.ok && <div className="msg ok" role="status">تم الحفظ والنشر في الموقع.</div>}
+      <div className="card fields">
       {fields.map((f) => (
-        <div key={f.name}>
+        <div key={f.name} className={["textarea", "markdown", "image"].includes(f.type) ? "full" : undefined}>
           <label htmlFor={f.name}>{f.label}</label>
           {f.type === "textarea" || f.type === "markdown" ? <textarea id={f.name} name={f.name} defaultValue={values[f.name] ?? ""} />
             : f.type === "image" ? (<>
@@ -22,7 +25,7 @@ export default function GroupForm({ action, fields, values }: { action: (prev: S
             : <input id={f.name} name={f.name} defaultValue={values[f.name] ?? ""} dir={f.type === "url" ? "ltr" : undefined} />}
         </div>
       ))}
-      <p style={{ marginTop: 18 }}><button className="btn" disabled={pending}>{pending ? "جارٍ الحفظ…" : "حفظ ونشر"}</button></p>
+      </div>
     </form>
   );
 }

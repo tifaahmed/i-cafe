@@ -33,19 +33,19 @@ export default async function Store() {
         </div>
       </div>}
       <div className="card"><h2>المنتجات الظاهرة ({products.length}){removed.p ? <span className="pill warn" style={{ marginInlineStart: 8 }}>{removed.p} اتشال من الموقع</span> : null}</h2>
-        <table><tbody>{products.map((p) => (
+        <div className="scroll"><table><tbody>{products.map((p) => (
           <tr key={p.id}><td><MediaImage src={p.image} /></td><td>{p.title}</td><td>{p.productType}</td><td dir="ltr">LE {p.variants[0].price.toFixed(2)}</td><td><span className={`pill ${p.variants[0].available ? "ok" : "warn"}`}>{p.variants[0].available ? "متاح للشراء" : "غير متاح"}</span></td></tr>
-        ))}{products.length === 0 && <tr><td>لا توجد منتجات معلّمة «يظهر في iCafe».</td></tr>}</tbody></table>
+        ))}{products.length === 0 && <tr><td>لا توجد منتجات معلّمة «يظهر في iCafe».</td></tr>}</tbody></table></div>
       </div>
       <div className="card"><h2>العروض الظاهرة ({offers.length}){removed.o ? <span className="pill warn" style={{ marginInlineStart: 8 }}>{removed.o} اتشال</span> : null}</h2>
-        <table><tbody>{offers.map((o) => (
+        <div className="scroll"><table><tbody>{offers.map((o) => (
           <tr key={o.id}><td><MediaImage src={o.image ?? ""} /></td><td>{o.title}</td><td>{o.place}</td><td dir="ltr">{o.price != null ? `LE ${o.price.toFixed(2)}` : ""}</td></tr>
-        ))}{offers.length === 0 && <tr><td>لا توجد عروض معلّمة «يظهر في iCafe».</td></tr>}</tbody></table>
+        ))}{offers.length === 0 && <tr><td>لا توجد عروض معلّمة «يظهر في iCafe».</td></tr>}</tbody></table></div>
       </div>
       <div className="card"><h2>سجل التحديثات</h2>
-        <table><thead><tr><th>الوقت</th><th>النوع</th><th>المصدر</th><th>النتيجة</th><th>تغيّر</th></tr></thead><tbody>
+        <div className="scroll"><table><thead><tr><th>الوقت</th><th>النوع</th><th>المصدر</th><th>النتيجة</th><th>تغيّر</th></tr></thead><tbody>
           {log.map((l) => <tr key={l.id}><td dir="ltr">{dt(l.started_at)}</td><td>{l.kind}</td><td>{srcLabel[l.source] ?? l.source}</td><td>{l.ok ? <span className="pill ok">تم ({l.count})</span> : <span className="pill bad" title={l.error ?? ""}>فشل: {l.error}</span>}</td><td>{l.changed}</td></tr>)}
-        </tbody></table>
+        </tbody></table></div>
       </div>
     </>
   );

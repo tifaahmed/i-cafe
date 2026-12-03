@@ -1,3 +1,6 @@
+import { Check, Info, RotateCcw, Trash2 } from "lucide-react";
+import FilterCard from "@/components/admin/FilterCard";
+import { fmtDateTime } from "@/lib/datetime";
 import { requirePerm } from "@/lib/auth";
 import { holds } from "@/lib/permissions";
 import { listProblems } from "@/lib/errors";
@@ -5,7 +8,6 @@ import ConfirmForm from "@/components/admin/ConfirmForm";
 import { deleteErrorAction, deleteSolvedAction, resolveAction } from "../../errors-actions";
 
 export const dynamic = "force-dynamic";
-const dt = (s?: string | null) => (s ? s.slice(0, 16).replace("T", " ") : "—");
 const srcLabel: Record<string, string> = { server: "السيرفر", browser: "المتصفح", action: "عملية حفظ" };
 
 export default async function Errors({ searchParams }: { searchParams: Promise<{ show?: string; q?: string }> }) {
@@ -15,29 +17,25 @@ export default async function Errors({ searchParams }: { searchParams: Promise<{
   const canEdit = holds(me, "errors.edit"), canDelete = holds(me, "errors.delete");
   return (
     <>
-      <h1>سجل الأخطاء</h1>
-      <p className="sub">كل مشكلة مختلفة في سطر واحد بعدد تكرارها. لو اتحلّت ورجعت تاني بتتفتح لوحدها. اللي ما اتكررش 14 يوم بيتمسح.</p>
-      <form className="row" method="get" style={{ marginBottom: 12 }}>
-        <div className="opts" role="group" aria-label="الحالة">
-          {([["open", "محتاجة حل"], ["solved", "اتحلّت"], ["all", "الكل"]] as const).map(([v, l]) => <label key={v}><input type="radio" name="show" value={v} defaultChecked={show === v} /><span>{l}</span></label>)}
-        </div>
-        <input type="text" name="q" defaultValue={q ?? ""} placeholder="ابحث في نص المشكلة" style={{ maxWidth: 320 }} />
-        <button className="btn ghost">تطبيق</button>
-        
-      </form>
-      {canDelete && <div style={{ marginBottom: 12 }}><ConfirmForm action={deleteSolvedAction} label="احذف المحلول" message="هتتمسح كل المشاكل اللي اتعلّمت «تم الحل» نهائيًا. مفيش رجوع." className="btn danger" /></div>}
-      <div className="card" style={{ overflowX: "auto" }}>
-        <table>
+      <div className="pagehead"><h1>سجل الأخطاء<span className="info" title="كل مشكلة في سطر بعدد تكرارها. لو رجعت بعد الحل بتتفتح لوحدها. اللي ما اتكررش 14 يوم بيتمسح."><Info size={18} aria-label="كل مشكلة في سطر بعدد تكرارها. لو رجعت بعد الحل بتتفتح لوحدها. اللي ما اتكررش 14 يوم بيتمسح." /></span></h1>
+        {canDelete && <ConfirmForm action={deleteSolvedAction} label="احذف المحلول" message="هتتمسح كل المشاكل اللي اتعلّمت «تم الحل» نهائيًا. مفيش رجوع." className="btn danger" />}
+      </div>
+      <FilterCard id="filters" base="/ibusinessc/errors" total={rows.length} active={(q ? 1 : 0) + (show !== "open" ? 1 : 0)}>
+        <label>الحالة<select name="show" defaultValue={show}><option value="open">محتاجة حل</option><option value="solved">اتحلّت</option><option value="all">الكل</option></select></label>
+        <label>بحث<input type="search" name="q" defaultValue={q ?? ""} placeholder="ابحث في نص المشكلة" /></label>
+      </FilterCard>
+      <div className="tablecard scroll">
+        <table className="rtable">
           <thead><tr><th>المشكلة</th><th>المصدر</th><th>المرات</th><th>أول مرة</th><th>آخر مرة</th><th>الحالة</th><th /></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className={r.resolved ? "off" : ""}>
-                <td style={{ maxWidth: 520 }}><details><summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>{r.message}</summary>{r.url && <p dir="ltr" className="hint">{r.url}</p>}{r.detail && <pre dir="ltr" style={{ whiteSpace: "pre-wrap", fontSize: 12, overflowWrap: "anywhere" }}>{r.detail}</pre>}</details></td>
-                <td>{srcLabel[r.source] ?? r.source}</td><td>{r.count}</td><td dir="ltr" style={{ textAlign: "right" }}>{dt(r.first_at)}</td><td dir="ltr" style={{ textAlign: "right" }}>{dt(r.last_at)}</td>
-                <td><span className={`pill ${r.resolved ? "ok" : "bad"}`}>{r.resolved ? "اتحلّت" : "مفتوحة"}</span></td>
-                <td><div className="row">
-                  {canEdit && <form action={resolveAction.bind(null, r.id, !r.resolved)}><button className="btn ghost sm">{r.resolved ? "إعادة فتح" : "تم الحل"}</button></form>}
-                  {canDelete && <ConfirmForm action={deleteErrorAction.bind(null, r.id)} label="حذف" message="هيتمسح السطر ده نهائيًا من سجل الأخطاء." />}
+                <td data-label="المشكلة" style={{ maxWidth: 520 }}><details><summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>{r.message}</summary>{r.url && <p dir="ltr" className="hint">{r.url}</p>}{r.detail && <pre dir="ltr" style={{ whiteSpace: "pre-wrap", fontSize: 12, overflowWrap: "anywhere" }}>{r.detail}</pre>}</details></td>
+                <td data-label="المصدر">{srcLabel[r.source] ?? r.source}</td><td data-label="المرات">{r.count}</td><td data-label="أول مرة" className="date">{fmtDateTime(r.first_at)}</td><td data-label="آخر مرة" className="date">{fmtDateTime(r.last_at)}</td>
+                <td data-label="الحالة"><span className={`pill ${r.resolved ? "ok" : "bad"}`}>{r.resolved ? "اتحلّت" : "مفتوحة"}</span></td>
+                <td className="last"><div className="acts">
+                  {canEdit && <form action={resolveAction.bind(null, r.id, !r.resolved)}><button className="btn view icon" title={r.resolved ? "إعادة فتح" : "تم الحل"} aria-label={r.resolved ? "إعادة فتح" : "تم الحل"}>{r.resolved ? <RotateCcw size={14} aria-hidden /> : <Check size={14} aria-hidden />}</button></form>}
+                  {canDelete && <ConfirmForm action={deleteErrorAction.bind(null, r.id)} label={<Trash2 size={14} aria-hidden />} title="حذف" className="btn danger icon" message="هيتمسح السطر ده نهائيًا من سجل الأخطاء." />}
                 </div></td>
               </tr>
             ))}

@@ -1,4 +1,7 @@
 import { db } from "@/lib/db";
+import { Info } from "lucide-react";
+import FilterCard from "@/components/admin/FilterCard";
+import { fmtDateTime } from "@/lib/datetime";
 import { requirePerm } from "@/lib/auth";
 import { entities } from "@/lib/entities";
 
@@ -24,23 +27,21 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
   const pages = Math.max(1, Math.ceil(total / perPage));
   return (
     <>
-      <h1>سجل المراجعة</h1>
-      <p className="sub">{total} عملية. مين عمل إيه ومتى، وكل تعديل من ← إلى. السجل بيتضاف له بس، ومحدش يعدّله أو يمسحه.</p>
-      <form className="row" method="get" style={{ marginBottom: 12 }}>
-        <select name="entity" defaultValue={sp.entity ?? ""} aria-label="الجدول" style={{ maxWidth: 220 }}><option value="">كل الجداول</option>{tables.map((t) => <option key={t} value={t}>{label(t)}</option>)}</select>
-        <select name="action" defaultValue={sp.action ?? ""} aria-label="العملية" style={{ maxWidth: 180 }}><option value="">كل العمليات</option>{actions.map((a) => <option key={a} value={a}>{a}</option>)}</select>
-        <select name="who" defaultValue={sp.who ?? ""} aria-label="المستخدم" style={{ maxWidth: 180 }}><option value="">كل المستخدمين</option>{users.map((u) => <option key={u.username} value={u.username}>{u.username}</option>)}</select>
-        <button className="btn ghost">تطبيق</button>
-      </form>
-      <div className="card" style={{ overflowX: "auto" }}>
-        <table><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>الجدول</th><th>#</th><th>التفاصيل</th></tr></thead><tbody>
+      <div className="pagehead"><h1>سجل المراجعة<span className="info" title="مين عمل إيه ومتى. السجل بيتضاف له بس، ومحدش يعدّله أو يمسحه."><Info size={18} aria-label="مين عمل إيه ومتى. السجل بيتضاف له بس." /></span></h1></div>
+      <FilterCard id="filters" base="/ibusinessc/audit" total={total} active={[sp.entity, sp.action, sp.who].filter(Boolean).length} actions={(sp.entity || sp.action || sp.who) && <a className="btn ghost sm" href="/ibusinessc/audit">مسح الكل</a>}>
+        <label>الجدول<select name="entity" defaultValue={sp.entity ?? ""}><option value="">كل الجداول</option>{tables.map((t) => <option key={t} value={t}>{label(t)}</option>)}</select></label>
+        <label>العملية<select name="action" defaultValue={sp.action ?? ""}><option value="">كل العمليات</option>{actions.map((a) => <option key={a} value={a}>{a}</option>)}</select></label>
+        <label>المستخدم<select name="who" defaultValue={sp.who ?? ""}><option value="">كل المستخدمين</option>{users.map((u) => <option key={u.username} value={u.username}>{u.username}</option>)}</select></label>
+      </FilterCard>
+      <div className="tablecard scroll">
+        <table className="rtable"><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>الجدول</th><th>#</th><th>التفاصيل</th></tr></thead><tbody>
           {rows.map((r) => {
             let d: { before?: Record<string, unknown>; after?: Record<string, unknown> } = {};
             try { d = r.detail ? JSON.parse(r.detail) : {}; } catch { /* legacy */ }
             const ch = r.action === "update" && d.before && d.after ? Object.keys(d.after).filter((k) => String(d.before![k] ?? "") !== String(d.after![k] ?? "")) : [];
             return (
-              <tr key={r.id}><td dir="ltr" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{r.at.slice(0, 19).replace("T", " ")}</td><td dir="ltr" style={{ textAlign: "right" }}>{r.who ?? "—"}</td><td>{r.action}</td><td>{label(r.entity)}</td><td>{r.entity_id}</td>
-                <td style={{ maxWidth: 420 }}>{ch.length ? <details><summary>{ch.length} حقل اتغيّر</summary><ul style={{ paddingInlineStart: 18, margin: "4px 0" }}>{ch.map((k) => <li key={k}><b>{k}:</b> <span style={{ opacity: .7 }}>{String(d.before![k] ?? "—").slice(0, 120)}</span> ← {String(d.after![k] ?? "—").slice(0, 120)}</li>)}</ul></details> : ""}</td></tr>
+              <tr key={r.id}><td data-label="الوقت" className="date">{fmtDateTime(r.at)}</td><td data-label="المستخدم">{r.who ?? "—"}</td><td data-label="العملية"><span className="pill">{r.action}</span></td><td data-label="الجدول">{label(r.entity)}</td><td data-label="#">{r.entity_id}</td>
+                <td data-label="التفاصيل" style={{ maxWidth: 420 }}>{ch.length ? <details><summary>{ch.length} حقل اتغيّر</summary><ul style={{ paddingInlineStart: 18, margin: "4px 0" }}>{ch.map((k) => <li key={k}><b>{k}:</b> <span style={{ opacity: .7 }}>{String(d.before![k] ?? "—").slice(0, 120)}</span> ← {String(d.after![k] ?? "—").slice(0, 120)}</li>)}</ul></details> : ""}</td></tr>
             );
           })}
           {rows.length === 0 && <tr><td colSpan={6}>مفيش عمليات بالفلتر ده.</td></tr>}

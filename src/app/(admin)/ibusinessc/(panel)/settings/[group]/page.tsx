@@ -13,11 +13,8 @@ export default async function GroupPage({ params }: { params: Promise<{ group: s
   const values = getGroup(g.key) as Record<string, string>;
   return (
     <>
-      <h1>{g.label}</h1>
-      <p className="sub">أي تعديل هنا بيظهر في الموقع بعد الحفظ.</p>
-      <div className="card" style={{ maxWidth: 760 }}>
-        <GroupForm action={saveGroupAction.bind(null, g.key)} fields={g.fields} values={values} />
-      </div>
+      <div className="pagehead"><h1>{g.label}</h1></div>
+      <GroupForm action={saveGroupAction.bind(null, g.key)} fields={g.fields} values={values} />
     </>
   );
 }

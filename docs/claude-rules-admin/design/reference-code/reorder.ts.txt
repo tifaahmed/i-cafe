@@ -1,0 +1,13 @@
+export function reorder(e: Entity, ids: number[], userId: number): boolean {
+  if (ids.length < 2 || ids.length > 200 || new Set(ids).size !== ids.length) return false;
+  const rows = ids.map((id) => getRow(e, id));
+  if (rows.some((x) => !x || x.deleted_at)) return false;
+  if (e.key === "nav" && new Set(rows.map((x) => `${x!.location}|${x!.parent_id}`)).size > 1) return false;
+  const slots = rows.map((x) => Number(x!.sort)).sort((a, b) => a - b);
+  for (let i = 1; i < slots.length; i++) if (slots[i] <= slots[i - 1]) slots[i] = slots[i - 1] + 1; // equal positions must still hold an order
+  const upd = db().prepare(`UPDATE ${e.table} SET sort = ?, updated_at = ? WHERE id = ?`);
+  const changed = ids.map((id, i) => ({ id, sort: slots[i], was: Number(rows[i]!.sort) })).filter((x) => x.sort !== x.was);
+  db().transaction(() => { for (const c of changed) upd.run(c.sort, now(), c.id); })();
+  for (const c of changed) audit(userId, "move", e.table, c.id, { from: c.was, to: c.sort });
+  return true;
+}

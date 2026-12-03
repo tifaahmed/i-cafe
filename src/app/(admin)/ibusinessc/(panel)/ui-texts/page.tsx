@@ -1,3 +1,5 @@
+import { Info } from "lucide-react";
+import FilterCard from "@/components/admin/FilterCard";
 import { requirePerm } from "@/lib/auth";
 import { holds } from "@/lib/permissions";
 import { listUiTexts } from "@/lib/ui-admin";
@@ -12,9 +14,10 @@ export default async function UiTexts({ searchParams }: { searchParams: Promise<
   const groups = [...new Set(rows.map((r) => r.group))];
   return (
     <>
-      <h1>نصوص الواجهة</h1>
-      <p className="sub">كل زرار ورسالة وعنوان في الموقع. غيّر النص واحفظ وهو بينزل فورًا. «الأصلي» يرجّع النص الأول.</p>
-      <form method="get" className="row" style={{ marginBottom: 12 }}><input type="search" name="q" defaultValue={q ?? ""} placeholder="ابحث في النصوص أو أسمائها" aria-label="بحث" style={{ maxWidth: 360 }} /><button className="btn">بحث</button></form>
+      <div className="pagehead"><h1>نصوص الواجهة<span className="info" title="كل زرار ورسالة في الموقع. «الأصلي» يرجّع النص الأول."><Info size={18} aria-label="كل زرار ورسالة في الموقع" /></span></h1></div>
+      <FilterCard id="filters" base="/ibusinessc/ui-texts" total={rows.length} active={q ? 1 : 0}>
+        <label>بحث<input type="search" name="q" defaultValue={q ?? ""} placeholder="ابحث في النصوص أو أسمائها" /></label>
+      </FilterCard>
       {rows.length === 0 && <div className="card">مفيش نتائج.</div>}
       {groups.map((g) => (
         <div className="card" key={g}><h2>{g}</h2>

@@ -1,13 +1,14 @@
 "use client";
 import MediaImage from "./MediaImage";
 import { useActionState, useState } from "react";
+import { ExternalLink, List, Save } from "lucide-react";
 import type { Field } from "@/lib/entities";
 
 type State = { error?: string } | undefined;
-export default function EntityForm({ action, fields, values, parents, published, sort, backHref }: {
+export default function EntityForm({ action, fields, values, parents, published, sort, backHref, links = [], meta }: {
   action: (prev: State, form: FormData) => Promise<State>;
   fields: Field[]; values: Record<string, string | number | null>;
-  parents?: { id: number; label: string }[]; published: boolean; sort?: number | null; backHref: string;
+  parents?: { id: number; label: string }[]; published: boolean; sort?: number | null; backHref: string; links?: { url: string; label: string }[]; meta?: string;
 }) {
   const [state, act, pending] = useActionState(action, undefined);
   const [tab, setTab] = useState<"main" | "seo">("main");
@@ -16,15 +17,23 @@ export default function EntityForm({ action, fields, values, parents, published,
   const lim = (f: Field) => (f.seo === "title" ? "حتى 58 حرف" : "من 70 إلى 160 حرف");
   return (
     <form action={act} encType="multipart/form-data">
+      <div className="docbar">
+        <span className="hint grow">{meta}</span>
+        <a className="btn ghost" href={backHref}><List size={16} aria-hidden />القايمة</a>
+        {links.map((l) => <a key={l.url} className="btn ghost" href={l.url} target="_blank" rel="noopener"><ExternalLink size={16} aria-hidden />على الموقع: {l.label}</a>)}
+        <button className="btn" disabled={pending}><Save size={16} aria-hidden />{pending ? "جارٍ الحفظ…" : "حفظ"}</button>
+      </div>
       {state?.error && <div className="msg err" role="alert">{state.error}</div>}
-      {hasSeo && <div className="row" role="tablist" style={{ marginBottom: 12 }}>
-        <button type="button" role="tab" aria-selected={tab === "main"} className={`btn ghost sm${tab === "main" ? " on" : ""}`} onClick={() => setTab("main")}>البيانات</button>
-        <button type="button" role="tab" aria-selected={tab === "seo"} className={`btn ghost sm${tab === "seo" ? " on" : ""}`} onClick={() => setTab("seo")}>SEO</button>
+      {hasSeo && <div className="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === "main"} onClick={() => setTab("main")}>البيانات</button>
+        <button type="button" role="tab" aria-selected={tab === "seo"} onClick={() => setTab("seo")}>SEO</button>
       </div>}
+      <div className="docgrid">
+      <div className="card fields">
       {fields.map((f) => {
         const v = values[f.name] ?? "";
         return (
-          <div key={f.name} hidden={hasSeo && (tab === "seo") !== !!f.seo}>
+          <div key={f.name} className={["textarea", "markdown", "image"].includes(f.type) ? "full" : undefined} hidden={hasSeo && (tab === "seo") !== !!f.seo}>
             <label htmlFor={f.name}>{f.label}{f.required && <span className="req" aria-hidden="true"> *</span>}</label>
             {f.type === "textarea" || f.type === "markdown" ? <textarea id={f.name} name={f.name} defaultValue={String(v)} />
               : f.type === "select" || f.type === "icon" ? <select id={f.name} name={f.name} defaultValue={String(v)}>{f.options?.map(([val, lab]) => <option key={val} value={val}>{lab}</option>)}</select>
@@ -40,12 +49,12 @@ export default function EntityForm({ action, fields, values, parents, published,
           </div>
         );
       })}
-      <label htmlFor="sort">الترتيب (الأصغر يظهر أولًا)</label>
-      <input id="sort" name="sort" type="number" defaultValue={sort ?? ""} style={{ maxWidth: 160 }} />
-      <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 14 }}><input type="checkbox" name="published" defaultChecked={published} /> ظاهر في الموقع</label>
-      <div className="row" style={{ marginTop: 18 }}>
-        <button className="btn" disabled={pending}>{pending ? "جارٍ الحفظ…" : "حفظ"}</button>
-        <a className="btn ghost" href={backHref}>رجوع</a>
+      </div>
+      <aside className="card">
+        <label className="check"><input type="checkbox" name="published" defaultChecked={published} /> ظاهر في الموقع</label>
+        <label htmlFor="sort">الترتيب (الأصغر يظهر أولًا)</label>
+        <input id="sort" name="sort" type="number" defaultValue={sort ?? ""} />
+      </aside>
       </div>
     </form>
   );

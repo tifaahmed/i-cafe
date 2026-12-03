@@ -6,10 +6,13 @@ export default async function LoginPage() {
   if (await currentUser()) redirect("/ibusinessc");
   return (
     <div className="login">
-      <div className="card">
-        <h1 style={{ fontSize: 22, margin: "0 0 4px" }}>iCafe — لوحة التحكم</h1>
-        <p className="sub">سجّل الدخول لإدارة محتوى الموقع.</p>
-        <LoginForm />
+      <div className="login-brand" aria-hidden="true">iCafe</div>
+      <div className="login-side">
+        <div className="login-panel">
+          <h1>لوحة التحكم</h1>
+          <p className="hint">سجّل الدخول لإدارة محتوى الموقع.</p>
+          <LoginForm />
+        </div>
       </div>
     </div>
   );
