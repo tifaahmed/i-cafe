@@ -13,7 +13,6 @@
     "backup": "node scripts/backup-db.mjs"
   },
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
     "exceljs": "^4.4.0",
     "marked": "^18.4.0",
     "next": "16.4.6",
@@ -23,7 +22,6 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -33,5 +31,8 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

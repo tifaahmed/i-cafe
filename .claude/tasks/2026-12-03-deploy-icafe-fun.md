@@ -20,3 +20,8 @@
 - [x] next.config.ts -> next.config.mjs + "build": "next build --webpack" — build محلي نجح، typecheck و31 اختبار تمام (WASM نفسه ما اتجرّبش)
 - [ ] commit/push — محتاج إذن المستخدم، وبعدها Redeploy
 - [ ] خطر: better-sqlite3 prebuild محتاج GLIBC 2.34 — اتأكد بـ `ldd --version` على السيرفر
+
+## 2026-12-03 build تاني (83115eb): webpack عدّى، better-sqlite3 وقع على GLIBC_2.29
+- إصدارات 11.x و12.x كلها محتاجة 2.29
+- [x] تبديل better-sqlite3 بـ node:sqlite (src/lib/sqlite.ts) + engines >=22.13 — typecheck، 31 اختبار، build على قاعدة جديدة، و25 صفحة 200 على نسخة من البيانات
+- [ ] commit/push (إذن المستخدم) ثم Redeploy

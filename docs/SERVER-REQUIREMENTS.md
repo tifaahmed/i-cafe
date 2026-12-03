@@ -1,6 +1,6 @@
 # متطلبات السيرفر — iCafe
 
-- **Node 22** + `npm ci && npm run build && npm start` (Next.js 16). منفذ من `PORT`.
+- **Node 22.13 أو أحدث** (قاعدة البيانات بتستخدم SQLite المدمج في Node) + `npm ci && npm run build && npm start` (Next.js 16). منفذ من `PORT`.
 - **قاعدة البيانات:** ملف SQLite واحد (`data/icafe.db`، أو `ICAFE_DB_PATH`). الصور المرفوعة والمنسوخة في `data/media/` بجواره. **كلاهما لازم يتاخد منه نسخة احتياطية** (`npm run backup` بيعمل نسخة متحقق منها في `backups/`).
 - **متغيرات البيئة** (في بيئة السيرفر نفسها، مش في ملفات تتحط في git):
   - `ICAFE_API_URL`, `ICAFE_API_KEY` — اتصال ibusiness (قراءة المنتجات والعروض والأقسام والطلبات).

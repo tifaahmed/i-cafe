@@ -1,9 +1,9 @@
-import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 import { migrations } from "./migrations";
+import { Database } from "./sqlite";
 
-type DB = Database.Database;
+type DB = Database;
 const g = globalThis as unknown as { __icafeDb?: DB };
 
 export function dbPath() {
@@ -16,14 +16,15 @@ export function db(): DB {
   const file = dbPath();
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const d = new Database(file);
+  d.pragma("busy_timeout = 5000"); // first: a build opens a new database from many workers at once
   d.pragma("journal_mode = WAL");
   d.pragma("foreign_keys = ON");
-  d.pragma("busy_timeout = 5000");
   d.exec("CREATE TABLE IF NOT EXISTS _migrations (id TEXT PRIMARY KEY, applied_at TEXT NOT NULL)");
   const done = new Set((d.prepare("SELECT id FROM _migrations").all() as { id: string }[]).map((r) => r.id));
   for (const m of migrations) {
     if (done.has(m.id)) continue;
     d.transaction(() => {
+      if (d.prepare("SELECT 1 FROM _migrations WHERE id = ?").get(m.id)) return; // another process got there first
       d.exec(m.sql);
       d.prepare("INSERT INTO _migrations (id, applied_at) VALUES (?, ?)").run(m.id, new Date().toISOString());
     })();
